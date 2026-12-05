@@ -1,1 +1,6 @@
-{"code": 11, "name": "3.0", "url": "https://github.com/ahogroup253/dalil-salatak/releases/download/v3.0/dalil-salatak-v3.0.apk", "notes": "٦ قراء جدد: سعد الغامدي، ياسر الدوسري، محمد أيوب، أحمد عيسى المعصراوي، عبدالله كامل، خالد عبدالكافي."}
+{
+  "code": 12,
+  "name": "3.1",
+  "url": "https://github.com/ahogroup253/dalil-salatak/releases/download/v3.1/dalil-salatak-v3.1.apk",
+  "notes": "تبويب القراء مكان الأحاديث (الأحاديث انتقلت لقائمة المزيد)، وصورة لكل قارئ من الـ٢٣ قارئ في شاشة الاستماع."
+}
