@@ -1,6 +1,6 @@
 {
-  "code": 13,
-  "name": "3.2",
-  "url": "https://github.com/ahogroup253/dalil-salatak/releases/download/v3.2/dalil-salatak-v3.2.apk",
-  "notes": "زر «تابعنا على فيسبوك» في قائمة المزيد بيفتح صفحة التطبيق على فيسبوك في المتصفح، وفحص التحديث بقى أسرع وأوثق."
+ "code": 14,
+ "name": "3.3",
+ "url": "https://github.com/ahogroup253/dalil-salatak/releases/download/v3.3/dalil-salatak-v3.3.apk",
+ "notes": "الاستماع بقى ٣ شاشات: قائمة القراء، شبكة السور، ومشغل فيه وقت السورة والمدة والوقت الفاضل. زرار فيسبوك وزرار شير تحت المشغل، الرجوع بيرجع للصفحة اللي قبلها، وشريط مشغل صغير بيفضل شغال وانت بتتنقل."
 }
