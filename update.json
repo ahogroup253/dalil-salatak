@@ -1,6 +1,6 @@
 {
- "code": 14,
- "name": "3.3",
- "url": "https://github.com/ahogroup253/dalil-salatak/releases/download/v3.3/dalil-salatak-v3.3.apk",
- "notes": "الاستماع بقى ٣ شاشات: قائمة القراء، شبكة السور، ومشغل فيه وقت السورة والمدة والوقت الفاضل. زرار فيسبوك وزرار شير تحت المشغل، الرجوع بيرجع للصفحة اللي قبلها، وشريط مشغل صغير بيفضل شغال وانت بتتنقل."
+ "code": 15,
+ "name": "3.3.1",
+ "url": "https://github.com/ahogroup253/dalil-salatak/releases/download/v3.3.1/dalil-salatak-v3.3.1.apk",
+ "notes": "تصحيح أسماء السور (كلها بقت بسيطة من غير علامات غريبة) وزرار الرجوع بقى شغال صح في الموبايل."
 }
