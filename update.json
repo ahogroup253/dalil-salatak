@@ -1,6 +1,6 @@
 {
- "code": 21,
- "name": "3.9",
- "url": "https://github.com/ahogroup253/dalil-salatak/releases/download/v3.9/dalil-salatak-v3.9.apk",
- "notes": "المواقيت بنظام ١٢ ساعة مع صباح/مساء في شاشة الصلاة ومواقيت الإقامة والودجت وساعة الأذان، وإعداد جديد للتبديل بين ١٢ و٢٤ ساعة."
+ "code": 23,
+ "name": "3.11",
+ "url": "https://github.com/ahogroup253/dalil-salatak/releases/download/v3.11/dalil-salatak-v3.11.apk",
+ "notes": "دعاء بعد الأذان: كارت بالنص والمصدر بعد ما الأذان يخلص، مرة واحدة لكل صلاة، ومفتاح في الإعدادات. وكمان تقدر تختار ملف صوت للدعاء من تليفونك."
 }
