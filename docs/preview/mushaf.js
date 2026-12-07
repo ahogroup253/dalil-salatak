@@ -57,13 +57,71 @@ function openAyahSheet(n,i){
  m.innerHTML='<div class="asc"><div class="ashd"><b>سورة '+snm(n)+' · آية '+ar(i)+'</b><button id="asx" aria-label="إغلاق">✕</button></div>'+
   '<div class="astx">'+esc2(txt)+' <b class="ayn2">﴿'+ar(i)+'﴾</b></div>'+
   '<div class="asb"><button id="asbm" class="asbt">'+(bmFind(n,i)?'شيل العلامة':'علّم هنا')+'</button>'+
-  '<button id="astf" class="asbt">التفسير</button><button id="asrp" class="asbt">تكرار</button></div>'+
+  '<button id="astf" class="asbt">التفسير</button><button id="asrp" class="asbt">تكرار</button>'+
+  '<button id="assh" class="asbt gold">مشاركة كصورة</button></div>'+
   '<div id="asbody" class="asbody"></div></div>';
  m.classList.add('open');
  $('#asx').onclick=()=>m.classList.remove('open');
  $('#asbm').onclick=()=>{const b=$('#asbm');if(bmFind(n,i)){bmRemove(n,i);b.textContent='علّم هنا';markReader(n,i,false)}else{bmAdd(n,i);b.textContent='شيل العلامة';markReader(n,i,true)}try{bmBanner();paintBmCount()}catch(e){}};
  $('#astf').onclick=()=>showTafsir(n,i);
  $('#asrp').onclick=()=>showRepeat(n,i);
+ $('#assh').onclick=()=>openAyahCard(n,i);
+}
+/* share an ayah as a picture */
+function ayahCardURL(n,i){
+ const s=QURAN[n-1],txt=String(s.a[i-1]||'');
+ const W=1080,H=1350;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#122a55');g.addColorStop(.55,'#0a1730');g.addColorStop(1,'#060e1d');
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ const rg=x.createRadialGradient(W/2,H*0.42,60,W/2,H*0.42,W*0.62);
+ rg.addColorStop(0,'rgba(212,175,55,.16)');rg.addColorStop(1,'rgba(212,175,55,0)');
+ x.fillStyle=rg;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(212,175,55,.60)';x.lineWidth=4;x.strokeRect(52,52,W-104,H-104);
+ x.strokeStyle='rgba(212,175,55,.22)';x.lineWidth=2;x.strokeRect(74,74,W-148,H-148);
+ x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
+ const maxW=W-260,fs=46,lh=86;
+ x.font='600 '+fs+'px Amiri, serif';
+ const words=txt.split(/\s+/),lines=[];let line='';
+ for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}
+ if(line)lines.push(line);
+ const blockH=lines.length*lh,startY=(H-blockH)/2+fs*0.9;
+ x.fillStyle='#ffffff';
+ lines.forEach((ln,k)=>{x.fillText(ln,W/2,startY+k*lh)});
+ const endY=startY+(lines.length-1)*lh;
+ x.fillStyle='rgba(212,175,55,.85)';x.font='700 40px Amiri, serif';x.fillText('\uFD3F'+i+'\uFD3E',W/2,endY+lh*0.95);
+ x.fillStyle='#f3dc8a';x.font='700 36px Cairo, sans-serif';
+ x.fillText('سورة '+snm(n)+' · آية '+i,W/2,H-250);
+ x.fillStyle='rgba(243,220,138,.72)';x.font='600 28px Cairo, sans-serif';
+ x.fillText('تطبيق دليل صلاتك',W/2,H-160);
+ return cv.toDataURL('image/png');
+}
+function openAyahCard(n,i){
+ let o=$('#aycard');if(o)o.remove();
+ const url=ayahCardURL(n,i);
+ o=document.createElement('div');o.id='aycard';o.className='modal open';
+ o.innerHTML='<div class="mc ayc"><div class="aych">مشاركة الآية كصورة</div>'+
+  '<img id="aycimg" src="'+url+'" alt="آية">'+
+  '<div class="aycb"><button class="conf" id="aycshare">مشاركة</button>'+
+  '<a class="pickb" id="aycdl" download="ayah.png" href="'+url+'" style="display:block;margin-top:8px;text-align:center">حفظ في الجهاز</a>'+
+  '<button class="pickb" id="aycx" style="width:100%;background:none;margin-top:8px">إغلاق</button></div></div>';
+ document.body.appendChild(o);
+ $('#aycx').onclick=()=>o.remove();
+ $('#aycshare').onclick=async()=>{
+  const btn=$('#aycshare');
+  try{
+   if(window.DalilNative&&DalilNative.shareImage){
+    const r=String(DalilNative.shareImage(url));
+    if(r.startsWith('error')){updMsg('تعذر فتح المشاركة: '+r);return}
+    o.remove();return;
+   }
+   const blob=await (await fetch(url)).blob();
+   const file=new File([blob],'ayah.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'آية من القرآن'});o.remove();return}
+   btn.textContent='نزّل الصورة من الزرار اللي تحت';
+  }catch(e){updMsg('المشاركة اتلغت')}
+ };
 }
 function closeSheet(){const m=$('#aysheet');if(m)m.classList.remove('open')}
 

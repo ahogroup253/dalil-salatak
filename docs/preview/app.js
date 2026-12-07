@@ -77,7 +77,7 @@ function renderPrayer(){
  const dt=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
  const chips=PN.filter(p=>p[0]!=='Sunrise').map(([k,n])=>{const d=t[k.toLowerCase()];return `<div class="ppchip${k===nx.k?' on':''}"><span class="pn2">${n}</span><span class="pt2">${fmt(d)}</span></div>`}).join('');
  let qb=0;try{qb=Math.round(qiblaBearing(coords.latitude,coords.longitude))}catch(e){}
- let tbz='سبحان الله',tn=0,tt=33;try{const P=tasbihPresets();tbz=(TS.p>=0&&P[TS.p])?P[TS.p]:'ذكر حر';tn=+TS.n||0;tt=+TS.t||33}catch(e){}
+ let tbz='سبحان الله',tn=0,tt=33;try{const P=tasbihPresets();tbz=(TS.p>=0&&P[TS.p])?P[TS.p]:'ذكر حر';tn=+TS.n||0;tt=(+TS.t>0?+TS.t:((typeof tasbihAll==='function'&&(tasbihAll()[TS.p]||{}).n)||33))}catch(e){}
  const ALLR=((typeof RECS!=='undefined'&&RECS)?RECS:[]);
  const seen={},R=[];for(const x of ALLR){if(!seen[x.name]){seen[x.name]=1;R.push(x)}if(R.length===4)break}
  const shortN=n=>{const w=String(n||'').trim().split(/\s+/);return w[0]==='عبد'?w.slice(0,2).join(' '):w[w.length-1]};
@@ -590,7 +590,7 @@ function showUpdate(j,cur){
 
 /* ---------- tabs & start ---------- */
 function goTabRaw(n){const nb=SUB[n]?'more':n;$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));$$('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));
- if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
+ if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
  if(pvIdx&&n!=='set'){try{NB&&NB.stopPreview()}catch(e){}pvIdx=0;safe('set',renderSet)}}
 /* ---------- navigation stack: one in-memory stack, one history sentinel ---------- */
 let ST=[{k:'tab',t:'prayer'}],sentinelUp=false,lastRootBack=0;

@@ -418,3 +418,45 @@ nav button span{font-size:11px;margin-top:1px}
 .mtt td.dd{font-weight:700;color:var(--gold2);background:rgba(212,175,55,.06)}
 .mtt td.dd small{display:block;font:600 9px Cairo;color:var(--mut);margin-top:2px}
 .mtt tr.td td{background:rgba(212,175,55,.16)}
+
+/* full tasbih */
+.tsw2{padding:6px 0 20px;text-align:center}
+.tschips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.tschips::-webkit-scrollbar{display:none}
+.tschips .chip{flex:0 0 auto;white-space:normal;max-width:160px;line-height:1.7;font-size:11.5px;padding:8px 12px}
+.tsdh{font:700 24px Amiri;color:#fff;line-height:1.9;margin:10px 8px 6px}
+.tssrc{font:500 10.5px Cairo;color:var(--mut);margin:0 10px 14px;line-height:1.7}
+.tsring{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:200px;height:200px;margin:6px auto 14px;background:none;border:0;padding:0;cursor:pointer;border-radius:50%}
+.tsring:active{transform:scale(.97)}
+.tsring svg{position:absolute;inset:0}
+.tsnum{position:relative;font:700 46px Cairo;color:var(--gold2);font-variant-numeric:tabular-nums;line-height:1}
+.tsof{position:relative;font:600 11px Cairo;color:var(--mut);margin-top:6px}
+.tstg{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
+.tstot{font:600 12px Cairo;color:var(--mut)}
+.tstot b{color:var(--gold2);font-size:15px}
+
+/* ayah image card */
+.asb{flex-wrap:wrap}
+.asbt.gold{border-color:var(--gold);color:#1a1206;background:linear-gradient(180deg,#f3dc8a,#d4af37);font-weight:700}
+.ayc{max-height:92vh;overflow:auto}
+.aych{font:700 16px Cairo;color:var(--gold2);margin-bottom:10px;text-align:center}
+.ayc img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.aycb{margin-top:12px}
+
+/* islamic library */
+.libgrid{display:grid;gap:12px;margin-top:12px}
+.libcard{text-align:right;background:linear-gradient(180deg,rgba(20,40,78,.95),rgba(10,22,45,.95));border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:#eef3ff;font-family:Cairo,sans-serif;cursor:pointer}
+.libcard:active{opacity:.85}
+.libcard b{display:block;font:700 17px Cairo;color:var(--gold2)}
+.libcard small{display:block;font:600 11px Cairo;color:var(--mut);margin-top:4px}
+.libcard span{display:block;font:500 12px Cairo;color:#cdd8ee;margin-top:8px;line-height:1.7}
+.liblist{display:grid;gap:8px;margin-top:6px}
+.libch{display:flex;gap:10px;align-items:center;text-align:right;background:rgba(15,33,71,.6);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:#eef3ff;font:600 13px Cairo;cursor:pointer}
+.libch i{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(212,175,55,.14);color:var(--gold2);font:700 11px Cairo;font-style:normal}
+.libch span{flex:1}
+.libsrc{font:500 10.5px Cairo;color:var(--mut);margin-top:14px;line-height:1.8;border-top:1px solid var(--line);padding-top:10px}
+.libtx{font:400 18px Amiri,serif;line-height:2.1;color:#f2f6ff;margin-top:8px}
+.libtx p{margin:0 0 12px}
+.libnav{display:flex;gap:10px;margin:18px 0 26px}
+.libnav button{flex:1;background:rgba(212,175,55,.14);border:1px solid var(--gold);color:var(--gold2);border-radius:12px;padding:12px;font:700 13px Cairo;cursor:pointer}
+.libnav button[disabled]{opacity:.35}

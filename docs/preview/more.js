@@ -1,11 +1,11 @@
 /* ---------- more: menu, qibla, tasbih, hijri calendar, names, bookmark ---------- */
-const SUB={hadith:1,live:1,set:1,qibla:1,tasbih:1,cal:1,mtime:1,names:1,help:1};
+const SUB={hadith:1,live:1,set:1,qibla:1,tasbih:1,cal:1,mtime:1,lib:1,names:1,help:1};
 function backBtn(t){return `<button class="back" data-go="more">‹ المزيد</button><h2>${t}</h2>`}
 function wireBack(id){$$('#'+id+' .back').forEach(b=>b.onclick=()=>navBack())}
 function openFB(){const u='https://www.facebook.com/dalelslatk';try{if(IS_NATIVE)NB.openUrl(u);else window.open(u,'_blank')}catch(e){log('open fb '+e)}}
 const IC={'hadith': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h12.5L25 9v19.5H7z"/><path d="M19 3.5V9h6M11 15h10M11 19.5h10M11 24h6"/></svg>', 'listen': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-3a11 11 0 0122 0v3M5 19h4v7H7a2 2 0 01-2-2zM27 19h-4v7h2a2 2 0 002-2z"/></svg>', 'live': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="24" height="16" rx="3"/><path d="M13 11l7 5-7 5zM10 27h12"/></svg>', 'qibla': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12"/><path d="M16 6l3 10-3 10-3-10z"/><circle cx="16" cy="16" r="1.5"/></svg>', 'tasbih': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="2.5"/><circle cx="24" cy="11" r="2.5"/><circle cx="24" cy="21" r="2.5"/><circle cx="16" cy="26" r="2.5"/><circle cx="8" cy="21" r="2.5"/><circle cx="8" cy="11" r="2.5"/></svg>', 'cal': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="24" height="21" rx="3"/><path d="M4 13h24M10 4v6M22 4v6M16 17l1.500 3 3.300.5-2.400 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.5z"/></svg>', 'names': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l3.500 9.500L29 16l-9.500 3.500L16 29l-3.500-9.500L3 16l9.500-3.500z"/></svg>', 'set': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="4.500"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M6.800 6.800l3.500 3.500M21.700 21.700l3.500 3.500M6.800 25.200l3.500-3.500M21.700 10.300l3.500-3.500"/></svg>', 'fb': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12"/><path d="M18.6 27V17.6h3.1l.5-3.6h-3.6v-2.3c0-1 .3-1.7 1.8-1.7h1.9V6.8c-.3 0-1.5-.1-2.9-.1-2.9 0-4.8 1.7-4.8 4.9v2.4h-3.1v3.6h3.1V27"/></svg>', 'help': '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="url(#gg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11"/><path d="M12 12.5a4 4 0 116.5 3.2c-1.2.9-2 1.5-2 3.3"/><circle cx="16.2" cy="24" r="1.4" fill="url(#gg)" stroke="none"/></svg>'};
 function renderMore(){
- const T=[['hadith','hadith','الأحاديث','أحاديث نبوية'],['live','live','الحرم مباشر','بث مباشر'],['qibla','qibla','القبلة','بوصلة'],['tasbih','tasbih','المسبحة','عدّاد'],['cal','cal','التقويم الهجري','المناسبات'],['mtime','cal','مواقيت الشهر','مواقيت الصلاة كل يوم'],['names','names','أسماء الله الحسنى','٩٩ اسمًا'],['help','help','المساعدة والأسئلة','دليل وأسئلة شائعة'],['set','set','الإعدادات','الأذان والمظهر'],['fb','fb','تابعنا على فيسبوك','صفحتنا على فيسبوك']];
+ const T=[['hadith','hadith','الأحاديث','أحاديث نبوية'],['live','live','الحرم مباشر','بث مباشر'],['qibla','qibla','القبلة','بوصلة'],['tasbih','tasbih','المسبحة','عدّاد'],['cal','cal','التقويم الهجري','المناسبات'],['mtime','cal','مواقيت الشهر','مواقيت الصلاة كل يوم'],['lib','hadith','المكتبة الإسلامية','سيرة وقصص وفقه'],['names','names','أسماء الله الحسنى','٩٩ اسمًا'],['help','help','المساعدة والأسئلة','دليل وأسئلة شائعة'],['set','set','الإعدادات','الأذان والمظهر'],['fb','fb','تابعنا على فيسبوك','صفحتنا على فيسبوك']];
  $('#tab-more').innerHTML=`<h2>المزيد</h2><div class="date">كل خدمات التطبيق</div><div class="tiles">${T.map(([k,i,n,s])=>`<button class="tile" data-go="${k}"><span class="ti">${IC[i]}</span><b>${n}</b><small>${s}</small></button>`).join('')}</div><div class="soonpill">قريبا على App Store</div>`;
  $$('#tab-more .tile').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='fb')return openFB();goTab(g)});
 }
@@ -19,7 +19,7 @@ function renderMonthTimes(){
  for(let d=1;d<=dim;d++){
   const day=new Date(base.getFullYear(),base.getMonth(),d);const t=times(day);
   const isT=day.toDateString()===now.toDateString();
-  rows.push(`<tr class="${isT?'td':''}"><td class="dd">${ar(d)}<small>${new Intl.DateTimeFormat('ar-EG',{weekday:'short'}).format(day)}</small></td>
+  rows.push(`<tr class="${isT?'td':''}"><td class="dd">${d}<small>${new Intl.DateTimeFormat('ar-EG',{weekday:'short'}).format(day)}</small></td>
    <td>${fmt(t.fajr)}</td><td>${fmt(t.sunrise)}</td><td>${fmt(t.dhuhr)}</td><td>${fmt(t.asr)}</td><td>${fmt(t.maghrib)}</td><td>${fmt(t.isha)}</td></tr>`);
  }
  $('#tab-mtime').innerHTML=backBtn('مواقيت الشهر')+`<div class="calh"><button id="mtp">›</button><div><b>${ym}</b><small>${methodName()}</small></div><button id="mtn">‹</button></div>
@@ -78,20 +78,57 @@ function renderQibla(){
  window.__qon=h=>{};window.__qevt=(a)=>{qBearing=qBearing||b;const d=(360-a)%360;qGot=true;const dial=$('#qdial'),msg=$('#qmsg');if(dial){dial.style.transform='rotate('+(-d)+'deg)';const diff=Math.abs(((b-d+540)%360)-180);if(msg)msg.textContent=diff<6?'أنت في اتجاه القبلة ✓':'لف الموبايل لحد ما السهم الذهبي يبقى لفوق.';dial.classList.toggle('ok',diff<6)}};
 }
 /* tasbih */
-let TS=JSON.parse(localStorage.tasbih||'{"n":0,"t":33,"p":0,"tot":0}');
-function tasbihPresets(){const a=(window.DUAS&&DUAS.after)||[];return [a[4],a[5],a[6]].filter(Boolean).map(x=>x.a)}
+let TS=JSON.parse(localStorage.tasbih||'{"n":0,"t":-1,"p":0,"tot":0}');
+/* كل الأذكار بتتقرا من بيانات التطبيق نفسها (DUAS / AZKAR) — مفيش نص بيتكتب هنا */
+function tasbihAll(){
+ const out=[],A=(window.DUAS&&DUAS.after)||[],C=(window.AZKAR&&AZKAR.common)||[];
+ const add=(a,n,s)=>{a=String(a||'').trim();if(!a||out.some(x=>x.a===a))return;out.push({a:a,n:Math.max(1,+n||33),s:String(s||'')})};
+ [4,5,6].forEach(i=>{if(A[i])add(A[i].a,33,A[i].s)});
+ if(A[0])add(A[0].a,3,A[0].s);
+ if(A[2])add(A[2].a,1,A[2].s);
+ C.forEach(z=>{if(!z.t)return;if(/سُبْحَانَ اللهِ وَبِحَمْدِهِ|أسْتَغْفِرُ اللهَ|صَلِّ وَسَلِّمْ/.test(z.t))add(z.t,z.n,z.s)});
+ return out;
+}
+function tasbihPresets(){return tasbihAll().map(x=>x.a)}
+function tsDay(){if(!TS.d||TS.d!==todayStr()){TS.d=todayStr();TS.tot=0}}
 function renderTasbih(){
- const P=tasbihPresets();
- $('#tab-tasbih').innerHTML=backBtn('المسبحة')+`<div class="chips">${P.map((t,i)=>`<button class="chip ${TS.p===i?'on':''}" data-p="${i}">${t}</button>`).join('')}<button class="chip ${TS.p===-1?'on':''}" data-p="-1">حر</button></div>
- <div class="chips">${[33,99,100,0].map(t=>`<button class="chip ${TS.t===t?'on':''}" data-t="${t}">${t?ar(t):'بلا حد'}</button>`).join('')}</div>
- <div class="tsw"><div class="tsph">${TS.p>=0&&P[TS.p]?P[TS.p]:'سبّح كما تشاء'}</div><button id="tsb" class="tsb"><span id="tsn">${ar(TS.n)}</span>${TS.t?`<small>من ${ar(TS.t)}</small>`:''}</button><div class="tstot">إجمالي اليوم: <span id="tsto">${ar(TS.tot)}</span></div><button id="tsr" class="conf">تصفير</button></div>`;
+ const P=tasbihAll();tsDay();
+ if(!(TS.p>=0&&TS.p<P.length))TS.p=0;
+ const cur=P[TS.p]||{a:'سُبْحَانَ اللهِ',n:33,s:''};
+ const tgt=(+TS.t>0?+TS.t:(+cur.n||33));
+ const n=+TS.n||0,pct=Math.min(100,Math.round(n/tgt*100));
+ const R=52,C2=2*Math.PI*R,off=C2-(pct/100)*C2;
+ $('#tab-tasbih').innerHTML=backBtn('المسبحة')+`
+ <div class="tsw2">
+  <div class="tschips">${P.map((x,i)=>`<button class="chip ${TS.p===i?'on':''}" data-p="${i}">${x.a.length>20?x.a.slice(0,20)+'…':x.a}</button>`).join('')}</div>
+  <div class="tsdh">${cur.a}</div>
+  ${cur.s?`<div class="tssrc">${cur.s}</div>`:''}
+  <button id="tsb" class="tsring" aria-label="عدّ">
+    <svg viewBox="0 0 120 120" width="200" height="200"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(212,175,55,.16)" stroke-width="7"/><circle id="tsring" cx="60" cy="60" r="${R}" fill="none" stroke="#d4af37" stroke-width="7" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${C2.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
+    <span class="tsnum" id="tsn">${n}</span><span class="tsof" id="tsof">من ${tgt}</span>
+  </button>
+  <div class="tstg">${[[-1,'عدد الذكر'],[33,'هدف 33'],[99,'هدف 99'],[100,'هدف 100']].map(([t,lb])=>`<button class="chip ${(+TS.t===t||(t===-1&&+TS.t<=0))?'on':''}" data-t="${t}">${lb}</button>`).join('')}</div>
+  <div class="tstot">إجمالي النهاردة: <b id="tsto">${TS.tot}</b></div>
+  <button id="tsr" class="conf" style="margin-top:10px">تصفير العدّاد</button>
+ </div>`;
  wireBack('tab-tasbih');
- const save=()=>localStorage.tasbih=JSON.stringify(TS);
+ const save=()=>{try{localStorage.tasbih=JSON.stringify(TS)}catch(e){}};
  $$('#tab-tasbih [data-p]').forEach(b=>b.onclick=()=>{TS.p=+b.dataset.p;TS.n=0;save();renderTasbih()});
  $$('#tab-tasbih [data-t]').forEach(b=>b.onclick=()=>{TS.t=+b.dataset.t;TS.n=0;save();renderTasbih()});
  $('#tsr').onclick=()=>{TS.n=0;save();renderTasbih()};
- $('#tsb').onclick=()=>{TS.n++;TS.tot++;if(TS.t&&TS.n>TS.t)TS.n=1;
-  if(navigator.vibrate)navigator.vibrate(TS.t&&TS.n===TS.t?[60,40,60]:12);save();$('#tsn').textContent=ar(TS.n);$('#tsto').textContent=ar(TS.tot)};
+ $('#tsb').onclick=()=>{
+  TS.n=(+TS.n||0)+1;TS.tot=(+TS.tot||0)+1;
+  const done=TS.n>=tgt;
+  if(navigator.vibrate)navigator.vibrate(done?[60,50,60,50,60]:14);
+  save();
+  const el=$('#tsn'),ring=$('#tsring'),of=$('#tsof'),tot=$('#tsto');
+  if(el)el.textContent=TS.n;
+  if(tot)tot.textContent=TS.tot;
+  const p2=Math.min(100,Math.round(TS.n/tgt*100));
+  if(ring)ring.setAttribute('stroke-dashoffset',(C2-(p2/100)*C2).toFixed(1));
+  if(of)of.textContent=done?'تم العدد ✓':'من '+tgt;
+  if(done)setTimeout(()=>{const o=$('#tsof');if(o&&TS.n<tgt)o.textContent='من '+tgt},1600);
+ };
 }
 /* hijri calendar */
 const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
