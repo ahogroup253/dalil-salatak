@@ -410,9 +410,10 @@ nav button span{font-size:11px;margin-top:1px}
 /* month prayer times */
 .pcap{cursor:pointer}
 .mtwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:rgba(15,33,71,.55)}
-.mtt{width:100%;border-collapse:collapse;font:600 12px Cairo;color:#eef3ff}
-.mtt th{font:700 11px Cairo;color:var(--gold2);padding:10px 6px;border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(212,175,55,.07)}
-.mtt td{padding:9px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mtt th:first-child,.mtt td.dd{width:44px}
+.mtt{width:100%;border-collapse:collapse;font:600 11px Cairo;color:#eef3ff;table-layout:fixed}
+.mtt th{font:700 10px Cairo;color:var(--gold2);padding:9px 2px;border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(212,175,55,.07)}
+.mtt td{padding:8px 2px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:10.5px}
 .mtt tbody tr:last-child td{border-bottom:0}
 .mtt td.dd{font-weight:700;color:var(--gold2);background:rgba(212,175,55,.06)}
 .mtt td.dd small{display:block;font:600 9px Cairo;color:var(--mut);margin-top:2px}

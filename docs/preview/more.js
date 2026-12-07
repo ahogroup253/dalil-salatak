@@ -13,7 +13,7 @@ function renderMore(){
 let mtOff=0;
 function renderMonthTimes(){
  const now=new Date();const base=new Date(now.getFullYear(),now.getMonth()+mtOff,1);
- const ym=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(base);
+ const ym=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric'}).format(base);
  const dim=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
  const rows=[];
  for(let d=1;d<=dim;d++){
