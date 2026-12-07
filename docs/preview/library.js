@@ -44,7 +44,7 @@ function libChapter(el){
    <div class="libtx">${c.p.map(p=>`<p>${esc2(p)}</p>`).join('')}</div>
    <div class="libnav"><button id="libprev" ${LIB.ch<=0?'disabled':''}>‹ السابق</button><button id="libnext" ${LIB.ch>=d.ch.length-1?'disabled':''}>التالي ›</button></div>`;
   $('#libback').onclick=()=>{LIB.ch=-1;renderLibrary();el.scrollTop=0};
-  $('#libtop').onclick=()=>{LIB.ch=-1;renderLibrary();el.scrollTop=0};
+  const tp=$('#libtop');if(tp)tp.onclick=()=>{LIB.ch=-1;renderLibrary();el.scrollTop=0};
   const pv=$('#libprev'),nx=$('#libnext');
   if(pv)pv.onclick=()=>{if(LIB.ch>0){LIB.ch--;renderLibrary();el.scrollTop=0}};
   if(nx)nx.onclick=()=>{if(LIB.ch<d.ch.length-1){LIB.ch++;renderLibrary();el.scrollTop=0}};
