@@ -1,0 +1,76 @@
+Dalil Salatak - third-party notices
+===================================
+This file lists the third-party material used in the app and its licence. It is
+bundled to satisfy those licences. It is not shown on any screen of the app.
+
+1. Adhan recordings (bundled audio)
+   - "The Adhan - Muslim Call of Prayer" by Atcovi (Aaqib Azeez), Wikimedia Commons, CC BY-SA 4.0
+   - Adam-synagda, CC0
+   - Andrewler, CC BY-SA 4.0
+   - Aishatu98, CC0
+2. Background photos (bundled images)
+   Jebulon (CC0), Bgag (CC0), Wikimedia Commons (CC0), Zairon (CC BY 4.0),
+   Mariam Mohamed Alghalban (CC0), Md iet (CC BY-SA 4.0), Konevi (CC0),
+   Aymanzaid2 (CC BY-SA 4.0), Radoslaw Botev (CC BY 3.0 pl), Godot13 (CC BY-SA 4.0),
+   Middle East Minorities (CC BY 4.0), Hassan Hamdy wahidy (public domain),
+   CumaliOnal (CC BY-SA 4.0), Diego Delso (CC BY-SA 4.0), Ank Kumar (CC BY-SA 4.0)
+   Licence texts: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+   CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+   CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+   CC0 https://creativecommons.org/publicdomain/zero/1.0/
+3. Fonts: Amiri, Amiri Quran, Cairo - SIL Open Font License 1.1
+4. Prayer time calculation: adhan-js - MIT
+5. Hijri calendar occasions data: azan-mcp - MIT
+6. Names of Allah data: Names_Of_Allah_Json (rn0x) - MIT
+7. Hadith text: Hadith API (fawazahmed0) - The Unlicense (public domain)
+8. Quran text: alquran.cloud
+9. Recitation audio: streamed from cdn.mp3quran.net (not bundled in the app)
+
+MIT License (applies to the MIT components above)
+Copyright (c) their respective authors.
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+SIL Open Font License 1.1 (fonts)
+The fonts are used and redistributed under the SIL OFL 1.1. Full text:
+https://scripts.sil.org/OFL
+
+Photos of the reciters
+Some reciter photos are from Wikimedia Commons. Public-domain photos are used as they are.
+Photos under a Creative Commons licence:
+- أحمد العجمي: "Ahmad bin Ali Al-Ajmi.png", CC BY-SA 3.0, author أحمد زين, https://commons.wikimedia.org/wiki/File:Ahmad_bin_Ali_Al-Ajmi.png
+- محمد جبريل: "Qari Muhammad Jebril, Ramadan 2019.png", CC BY 3.0, author Alhidaya Croydon, https://commons.wikimedia.org/wiki/File:Qari_Muhammad_Jebril,_Ramadan_2019.png
+- أحمد نعينع: "DrAhmedNeinaa.jpg", CC BY-SA 4.0, author NeinaaQari, https://commons.wikimedia.org/wiki/File:DrAhmedNeinaa.jpg
+- محمد رفعت: "Great Rifat.jpg", CC BY-SA 3.0, author غير مذكور على ويكيميديا كومنز (الصورة رفعها المستخدم Ja3far), https://commons.wikimedia.org/wiki/File:Great_Rifat.jpg
+- أحمد عيسى المعصراوي: "Ahmed elmasrwy.png", CC BY 3.0, author Alhidaya Croydon, https://commons.wikimedia.org/wiki/File:Ahmed_elmasrwy.png
+- سعد الغامدي: "Saad al Ghamdi.jpg", CC BY-SA 4.0, author الشيخ هيثم الدخين, https://commons.wikimedia.org/wiki/File:Saad_al_Ghamdi.jpg
+- ياسر الدوسري: "Yasser Al-Dosari (cropped).jpg", CC BY-SA 4.0, author MAL MALDIVE, https://commons.wikimedia.org/wiki/File:Yasser_Al-Dosari_(cropped).jpg
+Public-domain photos: محمد صديق المنشاوي, عبد الباسط عبد الصمد, محمود خليل الحصري, محمود علي البنا, مصطفى إسماعيل.
+
+Photos supplied by the app publisher: محمد الطبلاوي, ياسر سلامة, خالد عبدالكافي, عبدالله كامل, محمد أيوب.
+3. Reciter portraits (bundled images, Wikimedia Commons)
+   - Abdul Rahman Al-Sudais: portrait supplied by the app owner (not from Wikimedia Commons)
+   - Saud Al-Shuraim: portrait supplied by the app owner (not from Wikimedia Commons)
+   - Maher Al-Muaiqly: "Mahir Al-Muaiqly.png" by Sazwanmisuari, CC0
+   - Abdullah Awad Al-Juhani: "Abdullah Al Juhany (Cropped).png" by الشيخ هيثم الدخين, CC BY-SA 4.0
+   - Ali Al-Hudhaify: "Ali al-Hudhayfi.jpg" by آيات, CC BY 3.0
+   - Abdulmohsen Al-Qasim: "Abdul Mohsin Al-Qasim.jpg" by শেখ শরীফ, CC BY 4.0
+   - Khalid Al-Jalil: portrait supplied by the app owner (not from Wikimedia Commons)
+   - Abdulrahman Al-Awsi: portrait supplied by the app owner (not from Wikimedia Commons)
+   - Abdulrahman Al-Majed: portrait supplied by the app owner (not from Wikimedia Commons)
+   - Nasser Al-Majed: portrait supplied by the app owner (not from Wikimedia Commons)
+   - Sami Al-Dosari: portrait supplied by the app owner (not from Wikimedia Commons)
+   Licence texts: https://creativecommons.org/licenses/by-sa/4.0/ , https://creativecommons.org/licenses/by/4.0/ ,
+   https://creativecommons.org/licenses/by/3.0/ , https://creativecommons.org/publicdomain/zero/1.0/
