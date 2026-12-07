@@ -368,7 +368,9 @@ nav button span{font-size:11px;margin-top:1px}
 .mp-txt.anim-prev{animation:mpInPrev .28s cubic-bezier(.2,.8,.25,1)}
 
 /* ---- new home screen ---- */
-.phd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:0;background:none;padding:0;margin:0}
+.phd{display:block;border:0;background:none;padding:0;margin:0}
+.phdtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.phddate{white-space:nowrap;margin:2px 0 0}
 .phdpill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:7px 12px;font:600 12px Cairo;color:var(--gold2);background:rgba(212,175,55,.06);max-width:54%;cursor:pointer}
 .phdpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phpills{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}

@@ -88,8 +88,8 @@ function renderPrayer(){
   if(!k) khtml=`<div class="pkhstrip"><div><div class="kt">خطة الختمة</div><div class="ks">اقرأ القرآن في 30 أو 60 يوم، والتطبيق يقسّم لك الورد</div></div><button id="khopen">اعمل خطة</button></div>`;
   else{const s=khStats(),kt=khToday();khtml=`<div class="pkhstrip"><div><div class="kt">ورد الختمة النهاردة${khDoneToday()?' ✓':''}</div><div class="ks">${khRange(kt)} · فاضل ${ar(kt.left)} آية · ${ar(s.pct)}٪</div></div><button id="khopen">${khDoneToday()?'تم':'افتح'}</button></div>`}
  }catch(e){}
- $('#tab-prayer').innerHTML=`<div class="phd"><div><h2>دليل صلاتك</h2><div class="date" style="margin:2px 0 0">${dt} · ${hijri()}</div></div>
-  <div class="phdpill" id="hdpill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg> <span>${placeName()}</span></div></div>
+ $('#tab-prayer').innerHTML=`<div class="phd"><div class="phdtop"><h2>دليل صلاتك</h2>
+  <div class="phdpill" id="hdpill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg> <span>${placeName()}</span></div></div><div class="date phddate">${dt} · ${hijri()}</div>
  <div id="updbar" style="display:none"></div>
  <div class="hero" style="margin-top:14px"><div class="lbl">الصلاة القادمة</div><div class="nm">${nx.n}</div><div class="cd" id="cd">--:--:--</div><div class="tm">${fmt(nx.d)}</div>
   <div class="phpills"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M18 16H6l1.6-2.4V10a4.4 4.4 0 018.8 0v3.6z"/><path d="M10 19h4"/></svg> الأذان يفتح الشاشة لوحده</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> تنبيه قبلها 15 د</span></div></div>
