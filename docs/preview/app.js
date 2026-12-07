@@ -668,4 +668,4 @@ async function startApp(){
 }
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&IS_NATIVE&&Date.now()-(+localStorage.updChk||0)>180000)checkUpdate(false)}catch(e){}});
 if(IS_NATIVE){gateCheck()}
-else{$('#gate').classList.add('hidden');startApp()}
+else{$('#gate').classList.add('hidden');try{localStorage.tourDone='1'}catch(e){}startApp()}
