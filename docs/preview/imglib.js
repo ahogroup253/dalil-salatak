@@ -91,7 +91,7 @@ function wallLoad(){
  return fetch('wall/wallpapers.json').then(r=>r.json()).then(d=>{WALL=d;return d}).catch(e=>{WALL=[];return []});
 }
 function wallHTML(list){
- const credit=w=>{let a=String(w.author||'').replace(/\s+/g,' ').trim();a=(a.split('(')[0].split(',')[0].trim())||a;if(a.length>24){const c=a.slice(0,24);const k=c.lastIndexOf(' ');a=(k>8?c.slice(0,k):c)+'…'}return imgEsc(a)+'<br>'+imgEsc(w.license)};
+ const credit=w=>{let a=String(w.author||'').replace(/\s+/g,' ').trim();a=a.split('(')[0].trim()||a;a=a.replace(/\s+from\s+.*$/i,'').replace(/^attributed to\s+/i,'').trim()||a;if(a.length>28){const c=a.slice(0,28);const k=c.lastIndexOf(' ');a=k>8?c.slice(0,k):c}return imgEsc(a)+'<br>'+imgEsc(w.license)};
  return '<div class="wgrid">'+list.map(w=>'<button class="wgt" data-wid="'+w.id+'"><img src="'+w.file+'" alt=""><span>'+credit(w)+'</span></button>').join('')+'</div>'+
  '<div class="loc" style="line-height:1.9;margin-top:14px">الصور من ويكيميديا كومنز، كل صورة معاها اسم مصورها وترخيصها ورابط صفحتها الأصلية. الصور مرخّصة للاستخدام بإعادة النشر مع ذكر المصدر، والصور دي مصغّرة ١٠٨٠×١٩٢٠ عشان حجم التطبيق.</div>';
 }
