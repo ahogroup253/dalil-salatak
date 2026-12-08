@@ -95,6 +95,7 @@ function renderPrayer(){
   <div class="phpills"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M18 16H6l1.6-2.4V10a4.4 4.4 0 018.8 0v3.6z"/><path d="M10 19h4"/></svg> الأذان يفتح الشاشة لوحده</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> تنبيه قبلها 15 د</span></div>
  <div class="ppcards">${chips}</div>
  <div class="pcap" id="hpmtime">الشروق ${fmt(t.sunrise)} · الطريقة: ${methodName()}</div>
+ ${imgHomeHTML()}
  <div class="pduo">
   <div class="pmini" id="hometas"><div class="mt">المسبحة</div><div class="big">${tbz}</div><div class="cir">${tn}</div><div class="sub">الهدف ${tt} مرة · عدّادك</div><div class="go">اضغط تفتح المسبحة</div></div>
   <div class="pmini" id="homeqib"><div class="mt">القبلة</div><div class="big">${qb}°</div><div class="qc"><svg viewBox="0 0 40 40" width="54" height="54"><circle cx="20" cy="20" r="18" fill="none" stroke="rgba(212,175,55,.45)" stroke-width="1.4"/><path d="M20 7l4 13-4 13-4-13z" fill="#d4af37"/></svg></div><div class="sub">اتجاه الكعبة</div><div class="go">اضغط تفتح البوصلة</div></div>
@@ -103,6 +104,7 @@ function renderPrayer(){
  ${khtml}
  <span id="phc" style="display:none"></span>`;
  paintUpdBar();tick();paintDl(+localStorage.dlN||0);paintPhones();try{khBindCard()}catch(e){log("kh card "+e)}
+ imgWireHome();
  const hp=$('#hdpill');if(hp)hp.onclick=()=>goTab('set');
  const ht=$('#hometas');if(ht)ht.onclick=()=>goTab('tasbih');
  const hq=$('#homeqib');if(hq)hq.onclick=()=>goTab('qibla');
@@ -709,7 +711,7 @@ function showUpdate(j,cur){
 
 /* ---------- tabs & start ---------- */
 function goTabRaw(n){const nb=SUB[n]?'more':n;$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));$$('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));
- if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
+ if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='img')safe('img',renderImgLib);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
  if(pvIdx&&n!=='set'){try{NB&&NB.stopPreview()}catch(e){}pvIdx=0;safe('set',renderSet)}}
 /* ---------- navigation stack: one in-memory stack, one history sentinel ---------- */
 let ST=[{k:'tab',t:'prayer'}],sentinelUp=false,lastRootBack=0;

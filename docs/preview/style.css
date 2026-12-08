@@ -494,3 +494,21 @@ html[data-theme="day"] .hero.arch:before{border-color:rgba(138,106,21,.30)}
  color:var(--txt);font:600 13px Cairo;font-family:inherit}
 .themebar button.on{background:linear-gradient(135deg,var(--gold),var(--goldD));color:var(--onGold);border-color:transparent;font-weight:700}
 .hero.arch .cd{background:none;border:0;padding:0}
+
+/* ---------- مكتبة الصور ---------- */
+.pimgb{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 12px 11px}
+.pimgbh{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.pimgbh .mt{font:bold 14px Cairo,sans-serif;color:var(--txt)}
+.pimgl{background:none;border:0;color:var(--gold);font:600 12px Cairo,sans-serif;padding:2px 4px}
+.pimgrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pimgrow::-webkit-scrollbar{display:none}
+.pith{flex:0 0 auto;width:84px;border:0;background:none;padding:0;cursor:pointer;text-align:center}
+.pith img{width:84px;height:105px;object-fit:cover;border-radius:10px;border:1px solid rgba(var(--c3),.55);display:block;background:var(--bg2)}
+.pith span{display:block;font:10px Cairo,sans-serif;color:var(--mut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:6px}
+.igt{border:0;background:none;padding:0;text-align:center;cursor:pointer}
+.igt img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:11px;border:1px solid var(--line);display:block;background:var(--bg2)}
+.igt span{display:block;font:10px Cairo,sans-serif;color:var(--mut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iclb{font:600 12px Cairo,sans-serif;color:var(--mut);margin-top:10px;text-align:right}
+.icchips{margin:6px 0 0}
+.icchips .chip{padding:7px 14px;font-size:13px}

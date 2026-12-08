@@ -69,33 +69,8 @@ function openAyahSheet(n,i){
 }
 /* share an ayah as a picture */
 function ayahCardURL(n,i){
- const s=QURAN[n-1],txt=String(s.a[i-1]||'');
- const W=1080,H=1350;
- const cv=document.createElement('canvas');cv.width=W;cv.height=H;
- const x=cv.getContext('2d');
- const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#122a55');g.addColorStop(.55,'#0a1730');g.addColorStop(1,'#060e1d');
- x.fillStyle=g;x.fillRect(0,0,W,H);
- const rg=x.createRadialGradient(W/2,H*0.42,60,W/2,H*0.42,W*0.62);
- rg.addColorStop(0,'rgba(212,175,55,.16)');rg.addColorStop(1,'rgba(212,175,55,0)');
- x.fillStyle=rg;x.fillRect(0,0,W,H);
- x.strokeStyle='rgba(212,175,55,.60)';x.lineWidth=4;x.strokeRect(52,52,W-104,H-104);
- x.strokeStyle='rgba(212,175,55,.22)';x.lineWidth=2;x.strokeRect(74,74,W-148,H-148);
- x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
- const maxW=W-260,fs=46,lh=86;
- x.font='600 '+fs+'px Amiri, serif';
- const words=txt.split(/\s+/),lines=[];let line='';
- for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}
- if(line)lines.push(line);
- const blockH=lines.length*lh,startY=(H-blockH)/2+fs*0.9;
- x.fillStyle='#ffffff';
- lines.forEach((ln,k)=>{x.fillText(ln,W/2,startY+k*lh)});
- const endY=startY+(lines.length-1)*lh;
- x.fillStyle='rgba(212,175,55,.85)';x.font='700 40px Amiri, serif';x.fillText('\uFD3F'+i+'\uFD3E',W/2,endY+lh*0.95);
- x.fillStyle='#f3dc8a';x.font='700 36px Cairo, sans-serif';
- x.fillText('سورة '+snm(n)+' · آية '+i,W/2,H-250);
- x.fillStyle='rgba(243,220,138,.72)';x.font='600 28px Cairo, sans-serif';
- x.fillText('تطبيق دليل صلاتك',W/2,H-160);
- return cv.toDataURL('image/png');
+ const s=QURAN[n-1],txt=String((s&&s.a[i-1])||'');
+ try{return cardURL({text:txt,src:'سورة '+snm(n)+' · آية '+i,bg:'navy',size:'post'})}catch(e){return ''}
 }
 function openAyahCard(n,i){
  let o=$('#aycard');if(o)o.remove();

@@ -1,0 +1,99 @@
+/* ---------- مكتبة الصور: الشاشة والمحرر وبلوك الصفحة الرئيسية ---------- */
+let IMG={cat:'ayah',bg:'navy',size:'post'};
+function imgEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function imgCatName(c){return c==='zikr'?'ذكر':c==='dua'?'دعاء':'آية'}
+const IMG_CACHE={};
+function imgThumb(c,bg,scale){
+ const key=c.id+'|'+bg+'|'+scale;
+ if(IMG_CACHE[key])return IMG_CACHE[key];
+ let url='';
+ try{url=cardCanvas({text:c.text,src:c.src,bg:bg,size:'post',scale:scale}).toDataURL('image/jpeg',0.88)}catch(e){url=''}
+ const ks=Object.keys(IMG_CACHE);
+ if(ks.length>60)delete IMG_CACHE[ks[0]];
+ IMG_CACHE[key]=url;return url;
+}
+function imgFill(root){
+ const host=root||document;
+ let els=[].slice.call(host.querySelectorAll('img[data-src-iid]')).filter(e=>!e.dataset.done);
+ const dbg=(document.documentElement.dataset.theme==='day')?'ivory':'navy';
+ const one=e=>{
+  if(e.dataset.done)return;e.dataset.done='1';
+  const c=imgById(e.getAttribute('data-src-iid'));if(!c)return;
+  const bg=e.getAttribute('data-bg')||dbg;
+  const small=e.hasAttribute('data-small');
+  e.src=imgThumb(c,bg,small?0.5:0.8);
+ };
+ /* اللي على الشاشة الأول، والباقي وراه على دفعات */
+ const vis=e=>{try{const r=e.getBoundingClientRect();return r.top<innerHeight+400}catch(err){return true}};
+ const near=els.filter(vis),rest=els.filter(e=>!vis(e));
+ els=near.concat(rest);
+ let i=0;
+ const step=()=>{
+  const t0=Date.now();
+  while(i<els.length&&Date.now()-t0<60)one(els[i++]);
+  if(i<els.length)setTimeout(step,16);
+ };
+ step();
+}
+function renderImgLib(){
+ const el=$('#tab-img');if(!el)return;
+ const cats=[['ayah','آيات'],['zikr','أذكار'],['dua','أدعية']];
+ const list=imgCat(IMG.cat);
+ el.innerHTML='<div class="bar"><button class="back" data-go="more">‹ المزيد</button></div><h2>مكتبة الصور</h2>'+
+  '<div class="date">آيات وأذكار وأدعية جاهزة للمشاركة</div>'+
+  '<div class="chips">'+cats.map(c=>'<button class="chip '+(IMG.cat===c[0]?'on':'')+'" data-ic="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
+  '<div class="imgrid">'+list.map(c=>'<button class="igt" data-iid="'+c.id+'"><img data-src-iid="'+c.id+'" alt=""><span>'+imgEsc(c.label||imgCatName(c.cat))+'</span></button>').join('')+'</div>'+
+  '<div class="loc" style="line-height:1.9;margin-top:14px">الصور بتترسم جوه التطبيق من النصوص اللي فيه، مفيش صور مسحوبة من الإنترنت. تدوس على أي صورة تكبّرها وتغيّر خلفيتها ومقاسها وتشاركها.</div>';
+ wireBack('tab-img');
+ $$('#tab-img .chip').forEach(b=>b.onclick=()=>{IMG.cat=b.dataset.ic;renderImgLib();el.scrollTop=0});
+ $$('#tab-img .igt').forEach(b=>b.onclick=()=>openImgCard(b.dataset.iid));
+ imgFill(el);
+}
+function openImgCard(id){
+ const c=imgById(id);if(!c)return;
+ if(!IMG.bgTouched){IMG.bg=(themeResolved()==='day')?'ivory':'navy'}
+ imgTouch(id);
+ let o=$('#imgcard');if(o)o.remove();
+ o=document.createElement('div');o.id='imgcard';o.className='modal open';
+ document.body.appendChild(o);
+ const paint=()=>{
+  let url='';try{url=cardURL({text:c.text,src:c.src,bg:IMG.bg,size:IMG.size})}catch(e){}
+  o.innerHTML='<div class="mc ayc"><div class="aych">صورة جاهزة للمشاركة</div>'+
+   (url?'<img id="icimg" src="'+url+'" alt="">':'<div class="loc">تعذر رسم الصورة</div>')+
+   '<div class="iclb">الخلفية</div><div class="chips icchips">'+CARD_BGS.map(b=>'<button class="chip '+(IMG.bg===b.id?'on':'')+'" data-ibg="'+b.id+'">'+b.n+'</button>').join('')+'</div>'+
+   '<div class="iclb">المقاس</div><div class="chips icchips">'+CARD_SIZES.map(s=>'<button class="chip '+(IMG.size===s.id?'on':'')+'" data-isz="'+s.id+'">'+s.n+'</button>').join('')+'</div>'+
+   '<div class="aycb"><button class="conf" id="icshare">مشاركة</button>'+
+   '<a class="pickb" id="icdl" download="dalil-salatak.png" href="'+url+'">حفظ في الجهاز</a>'+
+   '<button class="pickb" id="icx" style="width:100%;background:none;margin-top:8px">إغلاق</button></div></div>';
+  $$('#imgcard .chip').forEach(b=>b.onclick=()=>{if(b.dataset.ibg){IMG.bg=b.dataset.ibg;IMG.bgTouched=1}if(b.dataset.isz)IMG.size=b.dataset.isz;paint()});
+  $('#icx').onclick=()=>o.remove();
+  $('#icshare').onclick=async()=>{
+   const btn=$('#icshare');
+   try{
+    if(window.DalilNative&&DalilNative.shareImage){
+     const r=String(DalilNative.shareImage(url));
+     if(r.startsWith('error')){updMsg('تعذر فتح المشاركة: '+r);return}
+     o.remove();return;
+    }
+    const blob=await (await fetch(url)).blob();
+    const file=new File([blob],'dalil-salatak.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'دليل صلاتك'});o.remove();return}
+    btn.textContent='نزّل الصورة من الزرار اللي تحت';
+   }catch(e){updMsg('المشاركة اتلغت')}
+  };
+ };
+ paint();
+}
+function imgHomeHTML(){
+ let rec=[];try{rec=imgRecent()}catch(e){return ''}
+ if(!rec.length)return '';
+ const th=rec.slice(0,5).map(c=>'<button class="pith" data-iid="'+c.id+'"><img data-src-iid="'+c.id+'" data-small alt=""><span>'+imgEsc(c.label||imgCatName(c.cat))+'</span></button>').join('');
+ return '<div class="pimgb"><div class="pimgbh"><div class="mt">مكتبة الصور</div><button class="pimgl" id="homeimg">المكتبة ›</button></div><div class="pimgrow">'+th+'</div></div>';
+}
+function imgWireHome(){
+ try{
+  $$('#tab-prayer .pith').forEach(b=>b.onclick=()=>openImgCard(b.dataset.iid));
+  const l=$('#homeimg');if(l)l.onclick=()=>goTab('img');
+  imgFill($('#tab-prayer'));
+ }catch(e){log('img home '+e)}
+}
