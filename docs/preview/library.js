@@ -5,13 +5,14 @@ const LIB_BOOKS=[
  {id:'sira',t:'السيرة النبوية',a:'الحافظ ابن كثير (ت 774هـ)',d:'فصول من سيرة النبي ﷺ ومغازيه',src:'الفصول في سيرة الرسول ﷺ لابن كثير — ملف المكتبة الشاملة رقم 9241 في مشروع OpenITI',sh:9241,ed:'نص الكتاب كما ورد في المكتبة الشاملة، بلا مقدمة ناشر ولا حواشي محقق'},
  {id:'cumda',t:'عمدة الفقه',a:'موفق الدين ابن قدامة المقدسي (ت 620هـ)',d:'فقه مبسّط في العبادات والمعاملات',src:'عمدة الفقه لابن قدامة المقدسي — ملف المكتبة الشاملة رقم 11315 في مشروع OpenITI',sh:11315,ed:'نص الكتاب كما ورد في المكتبة الشاملة، بلا مقدمة ناشر ولا حواشي محقق'}
 ];
-let LIB={book:null,ch:-1,cache:{}};
+let LIB={book:null,ch:-1,cache:{},credits:false};
 function libLoad(id){
  if(LIB.cache[id])return Promise.resolve(LIB.cache[id]);
  return fetch('library/'+id+'.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{LIB.cache[id]=d;return d});
 }
 function renderLibrary(){
  const el=$('#tab-lib');if(!el)return;
+ if(LIB.credits)return renderCredits(el);
  if(LIB.book&&LIB.ch>=0)return libChapter(el);
  if(LIB.book)return libChapters(el);
  const cards=LIB_BOOKS.map(b=>`<button class="libcard" data-b="${b.id}"><b>${b.t}</b><small>${b.a}</small><span>${b.d}</span></button>`).join('');
@@ -19,7 +20,7 @@ function renderLibrary(){
  <div class="libgrid">${cards}</div>
  <div class="loc" style="line-height:1.9;margin-top:14px">النصوص منقولة كما هي من مصادرها الرقمية، من غير زيادة ولا تعديل في المتون، ومصدر كل كتاب مكتوب جوه صفحاته.</div>
  <button class="pickb" id="libcred" style="width:100%;margin-top:10px;background:none">المصادر والحقوق</button>`;
- $$('#tab-lib .libcard').forEach(b=>b.onclick=()=>{LIB.book=b.dataset.b;LIB.ch=-1;renderLibrary();el.scrollTop=0});
+ $$('#tab-lib .libcard').forEach(b=>b.onclick=()=>{LIB.credits=false;LIB.book=b.dataset.b;LIB.ch=-1;renderLibrary();el.scrollTop=0});
  const cr=$('#libcred');if(cr)cr.onclick=()=>renderCredits(el);
 }
 function libChapters(el){
@@ -54,6 +55,7 @@ function libChapter(el){
 }
 
 function renderCredits(el){
+ LIB.credits=true;
  const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
  const cards=LIB_BOOKS.map(b=>`<div class="libsrc" style="margin-bottom:14px">
  <b style="color:var(--gold)">${b.t}</b> — ${b.a}<br>
@@ -68,5 +70,16 @@ function renderCredits(el){
  <h3 class="sec">الكتب</h3>
  ${cards}
  <div class="loc" style="line-height:1.9;margin-top:10px">الكتب المذكورة مؤلفات تراثية انتهى عنها حق المؤلف، والنصوص هنا منقولة من نسخها الرقمية بلا مقدمة ناشر ولا حواشي محقق.</div>`;
- const bk=$('#libback');if(bk)bk.onclick=()=>{LIB.book=null;LIB.ch=-1;renderLibrary()};
+ const bk=$('#libback');if(bk)bk.onclick=()=>{LIB.credits=false;LIB.book=null;LIB.ch=-1;renderLibrary()};
 }
+
+/* رجوع الهاتف: يمشي جوه المكتبة خطوة خطوة قبل ما يخرج منها */
+function libBack(){
+ const el=$('#tab-lib');if(!el||!el.classList.contains('active'))return false;
+ if(!LIB.credits&&!LIB.book)return false;
+ if(LIB.credits){LIB.credits=false;renderLibrary();el.scrollTop=0;return true}
+ if(LIB.ch>=0){LIB.ch=-1;renderLibrary();el.scrollTop=0;return true}
+ LIB.book=null;LIB.ch=-1;renderLibrary();el.scrollTop=0;return true;
+}
+window.__BACKHOOKS=window.__BACKHOOKS||[];
+window.__BACKHOOKS.push(libBack);

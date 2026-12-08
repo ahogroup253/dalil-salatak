@@ -636,8 +636,10 @@ function wireMini(){
 }
 function ensureSentinel(){if(sentinelUp)return;try{history.pushState({v:'sentinel'},'');sentinelUp=true}catch(e){}}
 function navBack(){
+ try{if(window.__BACKHOOKS)for(let i=window.__BACKHOOKS.length-1;i>=0;i--){try{if(window.__BACKHOOKS[i]()){ensureSentinel();return true}}catch(e){}}}catch(e){}
  try{if(typeof MP!=='undefined'&&MP.open){mpClose();return true}}catch(e){}
  try{const sh=$('#aysheet');if(sh&&sh.classList.contains('open')){sh.classList.remove('open');return true}}catch(e){}
+ try{const ac=$('#aycard');if(ac&&ac.classList.contains('open')){ac.remove();return true}}catch(e){}
  if(ST.length>1){ST.pop();renderTop();try{paintMini()}catch(e){};ensureSentinel();return true}
  if(ST.length===1&&ST[0].t!=='prayer'){ST=[{k:'tab',t:'prayer'}];renderTop();try{paintMini()}catch(e){};ensureSentinel();return true}
  const now=Date.now();
