@@ -107,7 +107,7 @@ function cardCanvas(o){
  const tTop=top+20,tBot=bot-40;
  let fs=Math.round(W*0.044),lines=[],lh=0;
  for(;;){
-  lines=cardWrap(x,o.text,maxW,fs);lh=Math.round(fs*1.85);
+  lines=cardWrap(x,o.text,maxW,fs);lh=Math.round(fs*2.15);
   if(lines.length*lh<=(tBot-tTop)||fs<=Math.round(W*0.018))break;
   fs-=2;
  }
