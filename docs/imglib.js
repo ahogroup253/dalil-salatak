@@ -15,12 +15,30 @@ function cardBlob(url){
 }
 function cardSaveToDevice(url,name){
  try{
+  if(window.DalilNative&&DalilNative.saveImage){
+   const r=String(DalilNative.saveImage(url));
+   if(r==='ok'){try{window.__lastDownload=name||'dalil-salatak.png'}catch(e){}return true}
+   return false;
+  }
   const a=document.createElement('a');a.href=url;a.download=name||'dalil-salatak.png';
   document.body.appendChild(a);a.click();a.remove();
   try{window.__lastDownload=name||'dalil-salatak.png'}catch(e){}
   return true;
  }catch(e){return false}
 }
+/* every «حفظ في الجهاز» link goes through the native MediaStore save on the app,
+   because a data: URL download does nothing inside the WebView */
+document.addEventListener('click',function(e){
+ try{
+  const a=e.target&&e.target.closest?e.target.closest('a[download]'):null;
+  if(!a)return;
+  if(!(window.DalilNative&&DalilNative.saveImage))return;
+  e.preventDefault();
+  const r=String(DalilNative.saveImage(a.getAttribute('href')||''));
+  if(r==='ok')updMsg('اتحفظت في الاستوديو · ألبوم DalilSalatak');
+  else updMsg('مقدرناش نحفظ الصورة ('+r+') — جرّب زرار «مشاركة»');
+ }catch(err){}
+},true);
 async function cardShareFlow(url,name,onDone){
  name=name||'dalil-salatak.png';
  try{

@@ -112,7 +112,7 @@ function renderPrayer(){
  const hm=$('#hpmtime');if(hm)hm.onclick=()=>goTab('mtime');
  $$('#tab-prayer .pface').forEach(el=>el.onclick=()=>{const i=+el.dataset.ri;if(!(i>=0))return;ST=[{k:'tab',t:'listen'},{k:'grid',r:i}];lv='grid';renderTop();ensureSentinel()});
 }
-function tick(){const el=$('#cd');if(!el)return;const nx=nextPrayer(),s=Math.max(0,Math.floor((nx.d-new Date())/1000));
+function tick(){if(window.__lym===undefined)window.__lym=ymdNum();if(ymdNum()!==window.__lym){window.__lym=ymdNum();try{renderPrayer()}catch(e){}return}const el=$('#cd');if(!el)return;const nx=nextPrayer(),s=Math.max(0,Math.floor((nx.d-new Date())/1000));
  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;el.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');if(s===0)renderPrayer()}
 setInterval(tick,1000);
 
@@ -330,29 +330,29 @@ function sleepPicker(){
  let m=sleepCustomGet()||15;
  const H=()=>Math.floor(m/60),M=()=>m%60;
  o=document.createElement('div');o.id='slpick';
- o.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(3,8,20,.86);display:flex;align-items:center;justify-content:center;padding:18px';
+ o.style.cssText='position:fixed;inset:0;z-index:80;background:var(--scrim2);display:flex;align-items:center;justify-content:center;padding:18px';
  const draw=()=>{
-  o.innerHTML=`<div style="width:100%;background:linear-gradient(180deg,#13284f,#0b1730);border:1px solid rgba(212,175,55,.45);border-radius:20px;padding:18px 16px 16px">
+  o.innerHTML=`<div style="width:100%;background:linear-gradient(180deg,var(--sheetA),var(--sheetB));border:1px solid rgba(212,175,55,.45);border-radius:20px;padding:18px 16px 16px">
    <div style="font:700 21px Amiri;color:var(--gold2);text-align:center">وقت مخصص</div>
    <div style="font:12.5px Cairo;color:var(--mut);text-align:center;margin:4px 0 16px">من دقيقة واحدة لحد ٦ ساعات</div>
    <div style="margin-bottom:12px">
     <div style="font:12.5px Cairo;color:var(--mut);text-align:center;margin-bottom:6px">ساعات</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:12px">
-     <button class="slst" data-k="h" data-d="1" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 22px Cairo">+</button>
-     <div style="min-width:72px;text-align:center;font:700 32px Cairo;color:#fff;font-variant-numeric:tabular-nums">${ar(H())}</div>
-     <button class="slst" data-k="h" data-d="-1" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 22px Cairo">−</button>
+     <button class="slst" data-k="h" data-d="1" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:var(--sbtn);color:var(--gold2);font:700 22px Cairo">+</button>
+     <div style="min-width:72px;text-align:center;font:700 32px Cairo;color:var(--strong);font-variant-numeric:tabular-nums">${ar(H())}</div>
+     <button class="slst" data-k="h" data-d="-1" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:var(--sbtn);color:var(--gold2);font:700 22px Cairo">−</button>
     </div>
    </div>
    <div>
     <div style="font:12.5px Cairo;color:var(--mut);text-align:center;margin-bottom:6px">دقايق</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:12px">
-     <button class="slst" data-k="m" data-d="5" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 22px Cairo">+</button>
-     <div style="min-width:72px;text-align:center;font:700 32px Cairo;color:#fff;font-variant-numeric:tabular-nums">${ar(M())}</div>
-     <button class="slst" data-k="m" data-d="-5" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 22px Cairo">−</button>
+     <button class="slst" data-k="m" data-d="5" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:var(--sbtn);color:var(--gold2);font:700 22px Cairo">+</button>
+     <div style="min-width:72px;text-align:center;font:700 32px Cairo;color:var(--strong);font-variant-numeric:tabular-nums">${ar(M())}</div>
+     <button class="slst" data-k="m" data-d="-5" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:var(--sbtn);color:var(--gold2);font:700 22px Cairo">−</button>
     </div>
    </div>
    <div id="slptot" style="margin:16px 0 4px;text-align:center;font:600 15px Cairo;color:var(--gold)">${sleepMinTxt(m)}</div>
-   <button id="slpok" style="margin-top:12px;width:100%;padding:14px;border:0;border-radius:14px;font:700 17px Cairo;color:#0a1530;background:linear-gradient(180deg,var(--gold2),var(--gold));${m<1?'opacity:.5':''}">تم</button>
+   <button id="slpok" style="margin-top:12px;width:100%;padding:14px;border:0;border-radius:14px;font:700 17px Cairo;color:var(--onGold);background:linear-gradient(180deg,var(--gold2),var(--gold));${m<1?'opacity:.5':''}">تم</button>
    <button id="slpback" style="margin-top:6px;width:100%;padding:10px;border:0;background:none;color:var(--mut);font:600 14px Cairo">رجوع</button>
   </div>`;
   o.querySelectorAll('.slst').forEach(b=>b.onclick=()=>{
@@ -373,16 +373,16 @@ function sleepSheet(){
  if(o){o.remove();return}
  const opts=[['٥ دقايق',5],['١٠ دقايق',10],['١٥ دقيقة',15],['٣٠ دقيقة',30],['ساعة',60],['ساعتين',120]];
  o=document.createElement('div');o.id='slpsheet';
- o.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(3,8,20,.72);display:flex;align-items:flex-end';
- o.innerHTML=`<div style="width:100%;background:linear-gradient(180deg,#12274f,#0b1730);border-top:1px solid rgba(212,175,55,.4);border-radius:20px 20px 0 0;padding:16px 16px 24px">
+ o.style.cssText='position:fixed;inset:0;z-index:70;background:var(--scrim);display:flex;align-items:flex-end';
+ o.innerHTML=`<div style="width:100%;background:linear-gradient(180deg,var(--sheetA),var(--sheetB));border-top:1px solid rgba(212,175,55,.4);border-radius:20px 20px 0 0;padding:16px 16px 24px">
   <div style="font:700 20px Amiri;color:var(--gold2)">مؤقت الإيقاف</div>
   <div style="font:12.5px Cairo;color:var(--mut);margin:4px 0 14px">هيتوقف التشغيل لوحده لما الوقت يخلص</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${opts.map(x=>`<button class="slpo" data-m="${x[1]}" style="padding:14px;border-radius:14px;border:1px solid rgba(212,175,55,.3);background:rgba(15,33,71,.9);color:var(--txt);font:600 15px Cairo">${x[0]}</button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${opts.map(x=>`<button class="slpo" data-m="${x[1]}" style="padding:14px;border-radius:14px;border:1px solid rgba(212,175,55,.3);background:var(--sbtn);color:var(--txt);font:600 15px Cairo">${x[0]}</button>`).join('')}</div>
   <div style="display:flex;gap:8px;margin-top:10px">
    <button id="slpcus" style="flex:1;padding:14px;border-radius:14px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.1);color:var(--gold2);font:600 15px Cairo">وقت مخصص${sleepCustomGet()?' · '+sleepMinTxt(sleepCustomGet()):''}</button>
-   <button id="slpedit" style="width:64px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:var(--mut);font:600 13px Cairo">تعديل</button>
+   <button id="slpedit" style="width:64px;padding:14px;border-radius:14px;border:1px solid var(--soft);background:none;color:var(--mut);font:600 13px Cairo">تعديل</button>
   </div>
-  <button id="slpc" style="margin-top:12px;width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:var(--mut);font:600 15px Cairo">إلغاء المؤقت</button>
+  <button id="slpc" style="margin-top:12px;width:100%;padding:13px;border-radius:14px;border:1px solid var(--soft);background:none;color:var(--mut);font:600 15px Cairo">إلغاء المؤقت</button>
   <button id="slpx" style="margin-top:6px;width:100%;padding:10px;border:0;background:none;color:var(--mut);font:600 14px Cairo">إغلاق</button>
  </div>`;
  document.body.appendChild(o);
@@ -657,9 +657,9 @@ async function loadDlCount(){
 
 /* ---------- in-app update ---------- */
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
-const APP_CODE=31,APP_NAME='3.19';
+const APP_CODE=32,APP_NAME='3.20';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
-function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:rgba(8,18,36,.96);color:#f3dc8a;font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid #2c4a7a;direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
+function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
 function setUpdState(j){try{if(j)localStorage.updAvail=JSON.stringify({code:+j.code,name:j.name||'',url:j.url||'',notes:j.notes||''});else localStorage.removeItem('updAvail')}catch(e){}try{paintUpdBar()}catch(e){}}
 function paintUpdBar(){
@@ -667,7 +667,7 @@ function paintUpdBar(){
  const s=updState(),cur=curVer();
  if(!s||!s.code||+s.code<=cur.code){el.style.display='none';el.innerHTML='';return}
  el.style.display='block';
- el.innerHTML='<button id="updbarBtn" style="width:100%;text-align:center;border:0;border-radius:16px;padding:13px 14px;margin:0 0 14px;background:linear-gradient(135deg,#f7e7a1,#d4af37);color:#0b1a33;font-family:Cairo,sans-serif;box-shadow:0 6px 22px rgba(212,175,55,.28);cursor:pointer">'
+ el.innerHTML='<button id="updbarBtn" style="width:100%;text-align:center;border:0;border-radius:16px;padding:13px 14px;margin:0 0 14px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--onGold);font-family:Cairo,sans-serif;box-shadow:0 6px 22px rgba(212,175,55,.28);cursor:pointer">'
   +'<div style="font:bold 16px Cairo,sans-serif">⬆ تحديث جديد متاح · النسخة '+esc(s.name||'')+'</div>'
   +'<div style="font:12px Cairo,sans-serif;opacity:.8;margin-top:3px">اضغط هنا للتحديث دلوقتي</div></button>';
  $('#updbarBtn').onclick=()=>showUpdate(s,cur);
@@ -693,13 +693,13 @@ async function checkUpdate(manual){
 function showUpdate(j,cur){
  let o=$('#updov');if(o)o.remove();
  o=document.createElement('div');o.id='updov';
- o.style.cssText='position:fixed;inset:0;z-index:150;background:rgba(4,10,22,.82);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
- o.innerHTML='<div style="width:100%;max-width:420px;background:linear-gradient(180deg,#0b1a33,#081426);border:1px solid #d4af37;border-radius:18px;padding:20px;color:#eef3ff;font-family:Cairo,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)">'
-  +'<div style="font-size:19px;color:#f3dc8a;margin-bottom:6px">تحديث جديد متاح</div>'
+ o.style.cssText='position:fixed;inset:0;z-index:150;background:var(--scrim3);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+ o.innerHTML='<div style="width:100%;max-width:420px;background:linear-gradient(180deg,var(--updBg1),var(--updBg2));border:1px solid var(--updBd);border-radius:18px;padding:20px;color:var(--updTx);font-family:Cairo,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)">'
+  +'<div style="font-size:19px;color:var(--gold2);margin-bottom:6px">تحديث جديد متاح</div>'
   +'<div style="font-size:13px;opacity:.8;margin-bottom:14px">النسخة '+esc(j.name||'')+' · انت عندك '+esc(cur.name||'')+'</div>'
   +(j.notes?'<div style="font-size:14px;line-height:1.9;margin-bottom:16px;white-space:pre-wrap">'+esc(j.notes)+'</div>':'')
-  +'<button id="updgo" style="width:100%;padding:13px;border-radius:12px;border:0;background:linear-gradient(135deg,#f7e7a1,#d4af37);color:#0b1a33;font:bold 15px Cairo,sans-serif;margin-bottom:8px">تحديث الآن</button>'
-  +'<button id="updlater" style="width:100%;padding:11px;border-radius:12px;border:1px solid #3a5a86;background:none;color:#cfe0ff;font:14px Cairo,sans-serif">لاحقًا</button>'
+  +'<button id="updgo" style="width:100%;padding:13px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--onGold);font:bold 15px Cairo,sans-serif;margin-bottom:8px">تحديث الآن</button>'
+  +'<button id="updlater" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--updAltBd);background:none;color:var(--updAltTx);font:14px Cairo,sans-serif">لاحقًا</button>'
   +'<div style="font-size:11px;opacity:.6;margin-top:12px;line-height:1.7">هيتحمّل الملف، وبعدين هيظهرلك مربع التثبيت من أندرويد وانت اللي تأكّد التثبيت.</div></div>';
  document.body.appendChild(o);
  $('#updgo').onclick=()=>{const b=$('#updgo');b.textContent='بيتحمّل…';b.disabled=true;let r='';try{r=String(NB.update(j.url))}catch(e){r='error:'+e}
@@ -777,7 +777,7 @@ window.__openTab=function(t){try{goTab(t);return 'ok'}catch(e){return 'none'}};
 try{history.replaceState({v:'base'},'');ensureSentinel()}catch(e){}
 $$('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
 function safe(name,fn){try{fn()}catch(e){log('render '+name+' failed: '+(e&&e.stack||e));const el=$('#tab-'+name);if(el)el.innerHTML='<div class="errbox"><b>حصل خطأ في عرض الشاشة دي</b><br><small dir="ltr">'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small><br><button class="conf" onclick="location.reload()">إعادة المحاولة</button></div>'}}
-function banner(m){let b=$('#errban');if(!b){b=document.createElement('div');b.id='errban';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#5a1620;color:#fff;font:12px Cairo;padding:6px 10px;direction:ltr';document.body.appendChild(b)}b.textContent='Error: '+m}
+function banner(m){let b=$('#errban');if(!b){b=document.createElement('div');b.id='errban';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:var(--banBg);color:var(--banTx);font:12px Cairo;padding:6px 10px;direction:ltr';document.body.appendChild(b)}b.textContent='Error: '+m}
 window.addEventListener('error',e=>banner(e.message));window.addEventListener('unhandledrejection',e=>banner(String(e.reason)));
 async function startApp(){
  $('#app').classList.remove('hidden');
