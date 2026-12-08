@@ -32,33 +32,57 @@ function renderMonthTimes(){
 const KAABA={lat:21.422487,lon:39.826206};
 function qiblaBearing(la,lo){const r=Math.PI/180,p1=la*r,p2=KAABA.lat*r,dl=(KAABA.lon-lo)*r;
  const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return(Math.atan2(y,x)/r+360)%360}
-let qHead=null,qOn=false,qBearing=0,qGot=false;
+let qHead=null,qOn=false,qBearing=0,qGot=false,qTimer=null,qNoSensor=false;
+function qScreenAngle(){try{const a=screen.orientation&&screen.orientation.angle;
+ if(typeof a==='number')return a;if(typeof window.orientation==='number')return (window.orientation+360)%360}catch(e){}return 0}
+function qPaint(d){
+ const dial=$('#qdial'),msg=$('#qmsg');if(!dial)return;
+ dial.style.transform='rotate('+(-d)+'deg)';
+ const diff=Math.abs(((qBearing-d+540)%360)-180);
+ if(msg)msg.textContent=diff<6?'أنت في اتجاه القبلة ✓':'لف الموبايل لحد ما السهم الذهبي يبقى لفوق.';
+ dial.classList.toggle('ok',diff<6);
+}
+/* raw = اتجاه الموبايل من الشمال المغناطيسي (عقارب الساعة)؛ بنطرح زاوية دوران الشاشة عشان السهم يتحسب في إحداثيات الشاشة */
+function qApply(raw){
+ if(raw==null||isNaN(raw))return;
+ const d=(raw-qScreenAngle()+360)%360;
+ if(qHead==null)qHead=d;else{const df=((d-qHead+540)%360)-180;qHead=(qHead+df*0.25+360)%360}
+ qGot=true;qNoSensor=false;qPaint(qHead);
+}
+function qNativeTick(){
+ const tab=$('#tab-qibla');
+ if(!tab||!tab.classList.contains('active')){if(qTimer){clearInterval(qTimer);qTimer=null}return}
+ try{const j=JSON.parse(NB.heading());
+  if(j&&j.ok&&j.deg>=0)qApply(j.deg);else if(!qGot)qNoSensor=true;
+ }catch(e){log('qibla native '+e)}
+}
+function qNativeStart(){
+ if(qTimer)return;
+ if(typeof NB==='undefined'||!NB.heading)return;
+ qNativeTick();qTimer=setInterval(qNativeTick,180);
+}
 function qiblaAttach(){
  if(qOn)return;qOn=true;
  const h=e=>{
   const tab=$('#tab-qibla');if(!tab||!tab.classList.contains('active'))return;
-  let d=null;
-  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))d=e.webkitCompassHeading;
-  else if(e.alpha!=null&&!isNaN(e.alpha))d=(360-e.alpha)%360;
-  if(d==null)return;
-  qGot=true;qHead=d;
-  const dial=$('#qdial'),msg=$('#qmsg');if(!dial)return;
-  dial.style.transform='rotate('+(-d)+'deg)';
-  const diff=Math.abs(((qBearing-d+540)%360)-180);
-  if(msg)msg.textContent=diff<6?'أنت في اتجاه القبلة ✓':'لف الموبايل لحد ما السهم الذهبي يبقى لفوق.';
-  dial.classList.toggle('ok',diff<6);
+  let raw=null;
+  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))raw=e.webkitCompassHeading;
+  else if((e.type==='deviceorientationabsolute'||e.absolute===true)&&e.alpha!=null&&!isNaN(e.alpha))raw=(360-e.alpha)%360;
+  /* الحدث العادي alpha نسبي من لحظة فتح الصفحة ومش اتجاه بوصلة، فمش بنستخدمه */
+  if(raw!=null)qApply(raw);
  };
  window.addEventListener('deviceorientationabsolute',h,true);
  window.addEventListener('deviceorientation',h,true);
+ qNativeStart();
 }
 function renderQibla(){
  const b=qiblaBearing(coords.latitude,coords.longitude);
- qBearing=b;qGot=false;
+ qBearing=b;qGot=false;qHead=null;qNoSensor=false;
  $('#tab-qibla').innerHTML=backBtn('اتجاه القبلة')+`<div class="qwrap"><div class="qdial" id="qdial"><div class="qn">N</div><div class="qk" id="qk" style="transform:rotate(${b}deg)"><i></i></div></div>
  <div class="qdeg">${ar(Math.round(b))}° من الشمال</div>
- <div class="qmsg" id="qmsg">اضغط «تشغيل البوصلة» ولف الموبايل لحد ما السهم الذهبي يبقى لفوق.</div>
+ <div class="qmsg" id="qmsg">بنقرا من حساس الموبايل…</div>
  <button class="conf" id="qbtn" style="margin-top:12px">تشغيل البوصلة</button></div>
- <div class="loc" style="line-height:1.9">الحساب من موقعك (${ar(coords.latitude.toFixed(2))}، ${ar(coords.longitude.toFixed(2))}) لإحداثيات الكعبة. دقة البوصلة بتتأثر بالمعادن والمغناطيس، ولازم تعايرها بحركة ٨ في الهواء.</div>`;
+ <div class="loc" style="line-height:1.9">الحساب من موقعك (${ar(coords.latitude.toFixed(2))}، ${ar(coords.longitude.toFixed(2))}) لإحداثيات الكعبة. دقة البوصلة بتتأثر بالمعادن والمغناطيس، ولو السهم مش ثابت حرّك الموبايل في الهواء على شكل ٨.</div>`;
  wireBack('tab-qibla');
  qiblaAttach();
  const btn=$('#qbtn');
@@ -70,12 +94,13 @@ function renderQibla(){
     if(r!=='granted'){if(msg)msg.textContent='المتصفح رفض صلاحية الحساسات. فعّلها من إعدادات الموقع.';return}
    }
   }catch(e){log('qibla perm '+e)}
-  qiblaAttach();
-  if(msg)msg.textContent='بنقرا من حساس الموبايل…';
-  setTimeout(()=>{const m=$('#qmsg');if(m&&!qGot)m.textContent='مفيش قراءة من حساس الموبايل. الزاوية بالدرجات اللي فوق هي اتجاه القبلة من الشمال.'},2500);
+  qiblaAttach();qNativeStart();
+  if(msg&&!qGot)msg.textContent='بنقرا من حساس الموبايل…';
  };
- setTimeout(()=>{const m=$('#qmsg');if(m&&qGot)m.textContent='البوصلة شغالة ✓ لف الموبايل لحد ما السهم الذهبي يبقى لفوق.'},1200);
- window.__qon=h=>{};window.__qevt=(a)=>{qBearing=qBearing||b;const d=(360-a)%360;qGot=true;const dial=$('#qdial'),msg=$('#qmsg');if(dial){dial.style.transform='rotate('+(-d)+'deg)';const diff=Math.abs(((b-d+540)%360)-180);if(msg)msg.textContent=diff<6?'أنت في اتجاه القبلة ✓':'لف الموبايل لحد ما السهم الذهبي يبقى لفوق.';dial.classList.toggle('ok',diff<6)}};
+ setTimeout(()=>{
+  const m=$('#qmsg');if(!m||qGot)return;
+  m.textContent='مفيش قراءة بوصلة من الموبايل ده. الزاوية اللي فوق هي اتجاه القبلة من الشمال، استخدمها مع بوصلة حقيقية.';
+ },3000);
 }
 /* tasbih */
 let TS=JSON.parse(localStorage.tasbih||'{"n":0,"t":-1,"p":0,"tot":0}');
