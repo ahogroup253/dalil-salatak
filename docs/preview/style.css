@@ -460,3 +460,5 @@ nav button span{font-size:11px;margin-top:1px}
 .libnav{display:flex;gap:10px;margin:18px 0 26px}
 .libnav button{flex:1;background:rgba(212,175,55,.14);border:1px solid var(--gold);color:var(--gold2);border-radius:12px;padding:12px;font:700 13px Cairo;cursor:pointer}
 .libnav button[disabled]{opacity:.35}
+
+.libsrc a,.loc a{color:#e8c877;text-decoration:underline}
