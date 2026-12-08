@@ -34,15 +34,38 @@ function cardLogo(x,W,H,bgd){
  x.restore();
 }
 
+
+/* ---------- خلفيات حقيقية ---------- */
+const PHOTO_CACHE={};
+function cardPhoto(o){
+ return new Promise(res=>{
+  const go=im=>{try{res(cardCanvas(Object.assign({},o,{img:im})))}catch(e){res('')}};
+  const c=PHOTO_CACHE[o.photo];
+  if(c&&c.complete&&c.naturalWidth)return go(c);
+  const im=new Image();
+  im.onload=()=>{PHOTO_CACHE[o.photo]=im;go(im)};
+  im.onerror=()=>res('');
+  im.src=o.photo;
+ });
+}
+
 function cardCanvas(o){
  const sz=CARD_SIZES.find(s=>s.id===(o.size||'post'))||CARD_SIZES[2];
  const W=sz.w,H=sz.h,k=o.scale||1;
  const bgd=CARD_BGS.find(b=>b.id===(o.bg||'navy'))||CARD_BGS[0];
+ const bgv=o.img?CARD_BGS[0]:bgd;
  const cv=document.createElement('canvas');
  cv.width=Math.round(W*k);cv.height=Math.round(H*k);
  const x=cv.getContext('2d');x.scale(k,k);
  let g;
- if(bgd.id==='ivory'){
+ if(o.img){
+  const iw=o.img.naturalWidth||o.img.width,ih=o.img.naturalHeight||o.img.height;
+  const sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc;
+  x.drawImage(o.img,(W-dw)/2,(H-dh)/2,dw,dh);
+  const ov=x.createLinearGradient(0,0,0,H);
+  ov.addColorStop(0,'rgba(6,10,20,.55)');ov.addColorStop(.45,'rgba(6,10,20,.28)');ov.addColorStop(1,'rgba(6,10,20,.62)');
+  x.fillStyle=ov;x.fillRect(0,0,W,H);
+ }else if(bgd.id==='ivory'){
   g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fdf8ec');g.addColorStop(.55,'#f5ecd8');g.addColorStop(1,'#ece0c7');
   x.fillStyle=g;x.fillRect(0,0,W,H);
   const rg=x.createRadialGradient(W/2,H*.38,40,W/2,H*.38,W*.75);
@@ -62,11 +85,11 @@ function cardCanvas(o){
   x.fillStyle=rg;x.fillRect(0,0,W,H);
  }
  /* الإطار الذهبي المزدوج */
- x.strokeStyle=bgd.frame;x.globalAlpha=.60;x.lineWidth=4;x.strokeRect(52,52,W-104,H-104);
+ x.strokeStyle=bgv.frame;x.globalAlpha=.60;x.lineWidth=4;x.strokeRect(52,52,W-104,H-104);
  x.globalAlpha=.22;x.lineWidth=2;x.strokeRect(74,74,W-148,H-148);x.globalAlpha=1;
  /* قوس المحراب */
  let maxW=W-260,top=180,bot=H-300,archTop=0;
- if(bgd.id==='mihrab'){
+ if(!o.img&&bgd.id==='mihrab'){
   const ax0=118,aw=W-236,ay0=150,ah=H-150-250,r=aw/2;
   x.strokeStyle=bgd.frame;x.globalAlpha=.55;x.lineWidth=4;
   x.beginPath();x.moveTo(ax0,ay0+ah);x.lineTo(ax0,ay0+r);x.arc(ax0+r,ay0+r,r,Math.PI,0);x.lineTo(ax0+aw,ay0+ah);x.closePath();x.stroke();

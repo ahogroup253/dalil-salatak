@@ -32,7 +32,8 @@ async function cardShareFlow(url,name,onDone){
   }
   let file=null;
   try{
-   const blob=cardBlob(url);
+   let blob=cardBlob(url);
+   if(!blob&&url&&url.indexOf('data:')!==0)blob=await (await fetch(url)).blob();
    if(blob)file=new File([blob],name,{type:blob.type||'image/png'});
   }catch(e){file=null}
   if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
@@ -82,19 +83,83 @@ function imgFill(root){
  };
  step();
 }
+
+/* ---------- قسم الخلفيات ---------- */
+let WALL=null;
+function wallLoad(){
+ if(WALL)return Promise.resolve(WALL);
+ return fetch('wall/wallpapers.json').then(r=>r.json()).then(d=>{WALL=d;return d}).catch(e=>{WALL=[];return []});
+}
+function wallHTML(list){
+ const credit=w=>imgEsc(w.author)+' · '+imgEsc(w.license);
+ return '<div class="wgrid">'+list.map(w=>'<button class="wgt" data-wid="'+w.id+'"><img src="'+w.file+'" alt=""><span>'+credit(w)+'</span></button>').join('')+'</div>'+
+ '<div class="loc" style="line-height:1.9;margin-top:14px">الصور من ويكيميديا كومنز، كل صورة معاها اسم مصورها وترخيصها ورابط صفحتها الأصلية. الصور مرخّصة للاستخدام بإعادة النشر مع ذكر المصدر، والصور دي مصغّرة ١٠٨٠×١٩٢٠ عشان حجم التطبيق.</div>';
+}
+function openWall(id){
+ const list=WALL||[],w=list.find(x=>x.id===id);if(!w)return;
+ let o=$('#wallcard');if(o)o.remove();
+ o=document.createElement('div');o.id='wallcard';o.className='modal open';document.body.appendChild(o);
+ const paint=()=>{
+  o.innerHTML='<div class="mc ayc"><div class="aych">خلفية للشاشة</div>'+
+   '<img src="'+w.file+'" alt="">'+
+   '<div class="wcred">'+imgEsc(w.author)+' · '+imgEsc(w.license)+'<br><span>'+imgEsc(w.source)+'</span></div>'+
+   '<div class="aycb"><button class="conf" id="wshare">مشاركة</button>'+
+   '<a class="pickb" id="wdl" download="dalil-salatak-wallpaper.jpg" href="'+w.file+'">حفظ كخلفية للشاشة</a>'+
+   '<button class="pickb" id="wtext" style="width:100%;background:none;margin-top:8px">اكتب عليها آية أو دعاء</button>'+
+   '<button class="pickb" id="wx" style="width:100%;background:none;margin-top:8px">إغلاق</button></div></div>';
+  $('#wx').onclick=()=>o.remove();
+  $('#wshare').onclick=async()=>{await cardShareFlow(w.file,'dalil-salatak-wallpaper.jpg',null)};
+  $('#wtext').onclick=()=>pickTextForWall(w);
+ };
+ paint();
+}
+function pickTextForWall(w){
+ let o=$('#wallpick');if(o)o.remove();
+ o=document.createElement('div');o.id='wallpick';o.className='modal open';document.body.appendChild(o);
+ const cards=imgAll().filter(c=>c.cat==='ayah').slice(0,48);
+ o.innerHTML='<div class="mc ayc"><div class="aych">اختار آية تكتبها على الصورة</div>'+
+  '<div class="wpick">'+cards.map(c=>'<button class="wpk" data-tid="'+c.id+'">'+imgEsc(c.src)+'</button>').join('')+'</div>'+
+  '<button class="pickb" id="wpx" style="width:100%;background:none;margin-top:8px">إغلاق</button></div>';
+ $('#wpx').onclick=()=>o.remove();
+ $$('#wallpick .wpk').forEach(b=>b.onclick=()=>{
+  const c=imgById(b.dataset.tid);o.remove();
+  openWallText(w,c);
+ });
+}
+function openWallText(w,c){
+ let o=$('#walltext');if(o)o.remove();
+ o=document.createElement('div');o.id='walltext';o.className='modal open';document.body.appendChild(o);
+ o.innerHTML='<div class="mc ayc"><div class="aych">اكتب عليها</div><div class="loc">بيرسم…</div></div>';
+ cardPhoto({photo:w.file,text:c.text,src:c.src,size:'story'}).then(url=>{
+  o.innerHTML='<div class="mc ayc"><div class="aych">'+imgEsc(c.src)+'</div>'+
+   (url?'<img src="'+url+'" alt="">':'<div class="loc">تعذر رسم الصورة</div>')+
+   '<div class="aycb"><button class="conf" id="wt share">مشاركة</button>'.replace('wt share','wtshare')+
+   '<a class="pickb" id="wtdl" download="dalil-salatak.png" href="'+url+'">حفظ في الجهاز</a>'+
+   '<button class="pickb" id="wtx" style="width:100%;background:none;margin-top:8px">إغلاق</button></div></div>';
+  $('#wtx').onclick=()=>o.remove();
+  $('#wtshare').onclick=async()=>{await cardShareFlow(url,'dalil-salatak.png',()=>o.remove())};
+ });
+}
+
 function renderImgLib(){
  const el=$('#tab-img');if(!el)return;
- const cats=[['ayah','آيات'],['zikr','أذكار'],['dua','أدعية']];
- const list=imgCat(IMG.cat);
+ const cats=[['ayah','آيات'],['zikr','أذكار'],['dua','أدعية'],['wall','خلفيات']];
+ const list=IMG.cat==='wall'?[]:imgCat(IMG.cat);
  el.innerHTML='<div class="bar"><button class="back" data-go="more">‹ المزيد</button></div><h2>مكتبة الصور</h2>'+
   '<div class="date">آيات وأذكار وأدعية جاهزة للمشاركة</div>'+
   '<div class="chips">'+cats.map(c=>'<button class="chip '+(IMG.cat===c[0]?'on':'')+'" data-ic="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
-  '<div class="imgrid">'+list.map(c=>'<button class="igt" data-iid="'+c.id+'"><img data-src-iid="'+c.id+'" alt=""><span>'+imgEsc(c.label||imgCatName(c.cat))+'</span></button>').join('')+'</div>'+
+  (IMG.cat==='wall'?'<div id="wallbox"><div class="loc">بيتحمّل…</div></div>':'<div class="imgrid">'+list.map(c=>'<button class="igt" data-iid="'+c.id+'"><img data-src-iid="'+c.id+'" alt=""><span>'+imgEsc(c.label||imgCatName(c.cat))+'</span></button>').join('')+'</div>')+
   '<div class="loc" style="line-height:1.9;margin-top:14px">الصور بتترسم جوه التطبيق من النصوص اللي فيه، مفيش صور مسحوبة من الإنترنت. تدوس على أي صورة تكبّرها وتغيّر خلفيتها ومقاسها وتشاركها.</div>';
  wireBack('tab-img');
  $$('#tab-img .chip').forEach(b=>b.onclick=()=>{IMG.cat=b.dataset.ic;renderImgLib();el.scrollTop=0});
  $$('#tab-img .igt').forEach(b=>b.onclick=()=>openImgCard(b.dataset.iid));
- imgFill(el);
+ if(IMG.cat==='wall'){
+  wallLoad().then(list=>{
+   const box=$('#wallbox');if(!box)return;
+   box.innerHTML=list.length?wallHTML(list):'<div class="loc">الخلفيات مش متاحة دلوقتي</div>';
+   $$('#wallbox .wgt').forEach(b=>b.onclick=()=>openWall(b.dataset.wid));
+  });
+ }else imgFill(el);
 }
 function openImgCard(id){
  const c=imgById(id);if(!c)return;
