@@ -39,7 +39,7 @@ function cardLogo(x,W,H,bgd){
 const PHOTO_CACHE={};
 function cardPhoto(o){
  return new Promise(res=>{
-  const go=im=>{try{res(cardCanvas(Object.assign({},o,{img:im})))}catch(e){res('')}};
+  const go=im=>{try{res(cardCanvas(Object.assign({},o,{img:im})).toDataURL('image/png'))}catch(e){res('')}};
   const c=PHOTO_CACHE[o.photo];
   if(c&&c.complete&&c.naturalWidth)return go(c);
   const im=new Image();
@@ -105,7 +105,7 @@ function cardCanvas(o){
  x.fillText('\u2726   \u2726   \u2726',W/2,starY);x.globalAlpha=1;
  /* النص */
  const tTop=top+20,tBot=bot-40;
- let fs=Math.round(W*0.044),lines=[],lh=0;
+ let fs=Math.round(W*(o.img?0.074:0.044)),lines=[],lh=0;
  for(;;){
   lines=cardWrap(x,o.text,maxW,fs);lh=Math.round(fs*2.15);
   if(lines.length*lh<=(tBot-tTop)||fs<=Math.round(W*0.018))break;
