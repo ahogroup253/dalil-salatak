@@ -675,7 +675,7 @@ async function loadDlCount(){
 
 /* ---------- in-app update ---------- */
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
-const APP_CODE=37,APP_NAME='3.25';
+const APP_CODE=38,APP_NAME='3.26';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
 function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
