@@ -581,3 +581,13 @@ html[data-theme="day"] #updbarBtn{background:linear-gradient(135deg,#f7e7a1,#d4a
 .rgchips{display:flex;gap:8px;margin:12px 0 4px}
 .rgc{flex:1;padding:11px 8px;border-radius:12px;border:1px solid rgba(212,175,55,.28);background:none;color:var(--mut);font:600 14px Cairo}
 .rgc.on{background:rgba(212,175,55,.14);border-color:var(--gold);color:var(--gold2);font-weight:700}
+
+/* حول التطبيق */
+.abcard{margin-top:6px;padding:22px 18px;border-radius:20px;border:1px solid rgba(212,175,55,.22);background:rgba(var(--c1),.85);text-align:center}
+.abnm{font:700 24px Amiri;color:var(--gold2)}
+.abvr{margin-top:6px;font-size:13px;color:var(--mut)}
+.abau{margin-top:12px;font:700 17px Cairo,sans-serif;color:var(--txt)}
+.ablist{margin-top:6px;display:flex;flex-direction:column;gap:8px}
+.abrow{padding:12px 14px;border-radius:14px;border:1px solid rgba(212,175,55,.14);background:rgba(var(--c1),.6);font-size:14px;color:var(--txt)}
+.rtr .rt b{display:block;font:700 15px Amiri;color:var(--ink0);line-height:1.5}
+.rtr .rt small{display:block;margin-top:3px;font:500 12px Cairo;color:var(--mut)}

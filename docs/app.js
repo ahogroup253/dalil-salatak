@@ -417,6 +417,12 @@ function mediaPush(start){try{if(!IS_NATIVE)return;if(start&&NB.mediaStart)NB.me
 function mediaStop(){try{if(IS_NATIVE&&NB.mediaStop)NB.mediaStop()}catch(e){log('media stop '+e)}}
 window.__mediaCmd=function(c){
  try{
+  if(typeof RARE!=='undefined'&&RARE&&RARE.mediaOn&&RARE.a){
+   if(c==='play'){RARE.err='';const p=RARE.a.play();if(p&&p.catch)p.catch(()=>{});try{rarePaint()}catch(e){}return 'ok'}
+   if(c==='pause'){RARE.a.pause();try{rarePaint()}catch(e){}return 'ok'}
+   if(c==='stop'){try{rareStopAll();if(RARE.open>=0)renderRare()}catch(e){}return 'ok'}
+   if(c==='next'||c==='prev'){try{rareSkip(c==='next'?1:-1)}catch(e){}return 'ok'}
+  }
   if(c==='play'){audio.play().catch(()=>{});try{if(lv==='player')renderPlayerView()}catch(e){}}
   else if(c==='pause'){audio.pause();try{if(lv==='player')renderPlayerView()}catch(e){}}
   else if(c==='stop'){stopAudio()}
@@ -426,6 +432,7 @@ window.__mediaCmd=function(c){
 };
 function playSurah(n,ri=cur.r){
  cur={r:ri,s:n};const r=RECS[ri];if(!r.surahs.includes(n))return;
+ try{if(typeof RARE!=='undefined'&&RARE.a&&!RARE.a.paused){RARE.a.pause();RARE.mediaOn=false}}catch(e){}
  const _st=$('#plstat');if(_st){delete _st.dataset.err}
  try{dlRefresh()}catch(e){}
  const _loc=dlLocalUrl(ri,n);
@@ -675,7 +682,7 @@ async function loadDlCount(){
 
 /* ---------- in-app update ---------- */
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
-const APP_CODE=38,APP_NAME='3.26';
+const APP_CODE=39,APP_NAME='3.27';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
 function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
@@ -715,7 +722,8 @@ function showUpdate(j,cur){
  o.innerHTML='<div style="width:100%;max-width:420px;background:linear-gradient(180deg,var(--updBg1),var(--updBg2));border:1px solid var(--updBd);border-radius:18px;padding:20px;color:var(--updTx);font-family:Cairo,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)">'
   +'<div style="font-size:19px;color:var(--gold2);margin-bottom:6px">تحديث جديد متاح</div>'
   +'<div style="font-size:13px;opacity:.8;margin-bottom:14px">النسخة '+esc(j.name||'')+' · انت عندك '+esc(cur.name||'')+'</div>'
-  +(j.notes?'<div style="font-size:14px;line-height:1.9;margin-bottom:16px;white-space:pre-wrap">'+esc(j.notes)+'</div>':'')
+  +(j.notes?'<div style="font-size:14px;line-height:1.9;margin-bottom:6px;white-space:pre-wrap">'+esc(j.notes)+'</div>':'')
+  +'<div style="font-size:13px;opacity:.85;margin-bottom:16px">م/ هادي خليفه</div>'
   +'<button id="updgo" style="width:100%;padding:13px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--onGold);font:bold 15px Cairo,sans-serif;margin-bottom:8px">تحديث الآن</button>'
   +'<button id="updlater" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--updAltBd);background:none;color:var(--updAltTx);font:14px Cairo,sans-serif">لاحقًا</button>'
   +'<div style="font-size:11px;opacity:.6;margin-top:12px;line-height:1.7">هيتحمّل الملف، وبعدين هيظهرلك مربع التثبيت من أندرويد وانت اللي تأكّد التثبيت.</div></div>';
@@ -728,8 +736,8 @@ function showUpdate(j,cur){
 }
 
 /* ---------- tabs & start ---------- */
-function goTabRaw(n){const nb=SUB[n]?'more':n;$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));$$('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));
- if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='rare')safe('rare',renderRare);if(n==='img')safe('img',renderImgLib);if(n==='adv')safe('adv',renderAdvice);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
+function goTabRaw(n){if(n!=='rare'&&typeof rareLeave==='function'){try{rareLeave()}catch(e){}}const nb=SUB[n]?'more':n;$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));$$('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));
+ if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='rare')safe('rare',renderRare);if(n==='about')safe('about',renderAbout);if(n==='img')safe('img',renderImgLib);if(n==='adv')safe('adv',renderAdvice);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
  if(pvIdx&&n!=='set'){try{NB&&NB.stopPreview()}catch(e){}pvIdx=0;safe('set',renderSet)}}
 /* ---------- navigation stack: one in-memory stack, one history sentinel ---------- */
 let ST=[{k:'tab',t:'prayer'}],sentinelUp=false,lastRootBack=0;

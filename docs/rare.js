@@ -1,8 +1,11 @@
 /* ---------- تسجيلات نادرة: بث من archive.org، مفيش ملفات جوه التطبيق ---------- */
-const RARE={cur:-1,i:-1,a:null,err:'',grp:'r'};
+const RARE={cur:-1,i:-1,open:-1,a:null,err:'',grp:'r',mediaOn:false};
 function rareAud(){if(!RARE.a){const a=new Audio();a.preload='none';RARE.a=a;
  a.addEventListener('error',()=>{if(a.dataset.local==='1'){a.dataset.local='';try{dlDelete([rareKey(RARE.cur,RARE.i)])}catch(e){}const s0=RARE_DATA[RARE.cur];if(s0&&navigator.onLine!==false){a.src=rareUrl(s0,s0.tr[RARE.i]);a.load();const p=a.play();if(p&&p.catch)p.catch(()=>{});return}}RARE.err=navigator.onLine===false?'مفيش نت دلوقتي. التسجيلات النادرة بتشتغل بالنت بس.':'التسجيل ده مش بيشتغل دلوقتي. جرّب تاني أو اختار غيره.';rarePaint()});
  ['loadedmetadata','durationchange','playing','pause','timeupdate','ended','waiting','canplay'].forEach(ev=>a.addEventListener(ev,rarePaint));
+ a.addEventListener('playing',()=>rareMediaPush(false));
+ a.addEventListener('pause',()=>rareMediaPush(false));
+ a.addEventListener('ended',()=>{if(RARE.i+1>=(RARE_DATA[RARE.cur]||{tr:[]}).tr.length)rareStopAll()});
  a.addEventListener('playing',()=>{RARE.err=''});
  a.addEventListener('ended',()=>{const s=RARE_DATA[RARE.cur];if(s&&RARE.i+1<s.tr.length)rarePlay(RARE.cur,RARE.i+1)});
 }return RARE.a}
@@ -31,13 +34,22 @@ function rareMarks(){
   else if(j&&j.state==='error'){b.textContent='!';b.dataset.st='err'}
   else{b.textContent='⬇';b.dataset.st=''}});
 }
+function rareMediaInfo(){const s=RARE_DATA[RARE.cur],t=s&&s.tr[RARE.i];
+ return JSON.stringify({title:t?t.t:'',artist:(s?s.n:'')+(t&&t.k?' · '+t.k:''),art:'',playing:!!(RARE.a&&!RARE.a.paused)})}
+function rareMediaPush(start){try{if(!IS_NATIVE||!NB)return;
+ if(start){if(NB.mediaStart){NB.mediaStart(rareMediaInfo());RARE.mediaOn=true}}
+ else if(RARE.mediaOn&&NB.mediaUpdate){NB.mediaUpdate(rareMediaInfo())}}catch(e){}}
+function rareStopAll(){try{const a=RARE.a;if(a){a.pause();a.removeAttribute('src');a.load()}}catch(e){}
+ try{if(IS_NATIVE&&NB&&NB.mediaStop)NB.mediaStop()}catch(e){}
+ RARE.mediaOn=false;RARE.cur=-1;RARE.i=-1;RARE.err=''}
+function rareSkip(d){const s=RARE_DATA[RARE.cur];if(!s)return;const i=RARE.i+d;if(i<0||i>=s.tr.length)return;rarePlay(RARE.cur,i)}
 function rarePlay(si,i){
  const s=RARE_DATA[si],t=s&&s.tr[i];if(!t)return;
  try{if(typeof audio!=='undefined'&&audio&&!audio.paused)audio.pause()}catch(e){}
- const a=rareAud();const same=(RARE.cur===si);RARE.cur=si;RARE.i=i;RARE.err='';
+ const a=rareAud();const same=(RARE.cur===si);RARE.cur=si;RARE.i=i;RARE.open=si;RARE.err='';
  if(navigator.onLine===false&&!rareHas(si,i)){a.pause();RARE.err='مفيش نت دلوقتي. التسجيلات النادرة بتشتغل بالنت بس.';rarePaint();return}
- const lo=rareHas(si,i)?rareLocal(si,i):'';a.dataset.local=lo?'1':'';a.src=lo||rareUrl(s,t);a.load();const p=a.play();if(p&&p.catch)p.catch(()=>{});
- try{if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:s.n,album:'تسجيلات نادرة · دليل صلاتك'})}catch(e){}
+ const lo=rareHas(si,i)?rareLocal(si,i):'';a.dataset.local=lo?'1':'';a.src=lo||rareUrl(s,t);a.load();const p=a.play();if(p&&p.catch)p.catch(()=>{});rareMediaPush(true);
+ try{if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:s.n+(t.k?' · '+t.k:''),album:'تسجيلات نادرة · دليل صلاتك'})}catch(e){}
  if(!same||!$('#rareplayer')){renderRare();return}
  rarePaint();
 }
@@ -50,7 +62,7 @@ function rarePaint(){
  if(!t){box.classList.add('hidden');return}
  box.classList.remove('hidden');
  const playing=a&&!a.paused&&!a.ended,dur=a&&isFinite(a.duration)?a.duration:0;
- $('#rptitle').textContent=t.t;$('#rpsub').textContent=s.n;
+ $('#rptitle').textContent=t.t;$('#rpsub').textContent=s.n+(t.k?' · '+t.k:'');
  $('#rppp').textContent=playing?'❚❚':'▶';
  const sk=$('#rpsk');if(sk&&!sk._drag){sk.disabled=!dur;sk.value=dur?Math.min(1000,a.currentTime/dur*1000):0}
  $('#rptime').textContent=dur?rareFmt(a.currentTime)+' / '+rareFmt(dur):'';
@@ -68,30 +80,47 @@ function rarePlayerHTML(){
 function rareGrid(){
  const el=$('#tab-rare');if(!el)return;
  const items=RARE_DATA.map((s,i)=>[s,i]);
- el.innerHTML=backBtn('تسجيلات الشيوخ')+'<div class="date">حفلات وتسجيلات خارجية نادرة — زي ما هي، بالدوشة وصوت الجمهور</div>'+
-
+ el.innerHTML=backBtn('تسجيلات الشيوخ')+
+ (RARE.cur>=0?rarePlayerHTML():'')+
  '<div class="rgrid">'+items.map(([s,i])=>'<button class="rcard" data-i="'+i+'">'+rareAv(s,'rcav')+'<div class="nm">'+s.n.replace('الشيخ ','')+'</div><div class="ty">'+ar(s.tr.length)+' تلاوة</div></button>').join('')+'</div>'+
- '<div class="loc" style="line-height:1.9;margin-top:14px">'+''+' التسجيلات من أرشيف الإنترنت (archive.org) وبتشتغل بالضغط عليها، ولو عايز تحفظ تسجيل على موبايلك اضغط السهم اللي جنبه.</div>';
+ '<div class="loc" style="line-height:1.9;margin-top:14px">التسجيلات من أرشيف الإنترنت (archive.org).</div>';
  wireBack('tab-rare');
- $$('#tab-rare .rcard').forEach(b=>b.onclick=()=>{RARE.cur=+b.dataset.i;renderRare();el.scrollTop=0});
+ $$('#tab-rare .rcard').forEach(b=>b.onclick=()=>{RARE.open=+b.dataset.i;renderRare();el.scrollTop=0});
+ if(RARE.cur>=0){rareWirePlayer();rarePaint()}
 }
 function rareList(){
  const el=$('#tab-rare');if(!el)return;
- const si=RARE.cur,s=RARE_DATA[si];
+ const si=RARE.open,s=RARE_DATA[si];
  el.innerHTML='<button class="back" id="rback">‹ الشيوخ</button>'+
  '<div class="rhead">'+rareAv(s,'rhav')+'<div><b>'+s.n+'</b><small>'+s.b+'</small></div></div>'+
  rarePlayerHTML()+
- '<div class="rlist">'+s.tr.map((t,i)=>'<div class="rrow"><button class="rtr" data-s="'+si+'" data-i="'+i+'"><span class="rn">'+ar(i+1)+'</span><span class="rt">'+t.t+'</span><span class="rm">'+rareMin(t.m)+'</span></button>'+(rareNat()?'<button class="rdl" data-s="'+si+'" data-i="'+i+'" aria-label="تنزيل"></button>':'')+'</div>').join('')+'</div>'+
- '<div class="loc" style="line-height:1.9;margin-top:14px">'+'تسجيلات خارجية وحفلات، بصوت الجمهور والدوشة زي ما هي. '+'التسجيلات من أرشيف الإنترنت (archive.org)، ولو عايز تحفظ تسجيل على موبايلك اضغط السهم اللي جنبه. صور الشيوخ من ويكيميديا كومنز (ملكية عامة)، ما عدا صورة الشيخ الشعشاعي برخصة CC BY-SA 4.0.</div>';
- $('#rback').onclick=()=>{RARE.cur=-1;renderRare();el.scrollTop=0};
+ '<div class="rlist">'+s.tr.map((t,i)=>'<div class="rrow"><button class="rtr" data-s="'+si+'" data-i="'+i+'"><span class="rn">'+ar(i+1)+'</span><span class="rt"><b>'+t.t+'</b>'+(t.k?'<small>'+t.k+'</small>':'')+'</span><span class="rm">'+rareMin(t.m)+'</span></button>'+(rareNat()?'<button class="rdl" data-s="'+si+'" data-i="'+i+'" aria-label="تنزيل"></button>':'')+'</div>').join('')+'</div>'+
+ '<div class="loc" style="line-height:1.9;margin-top:14px">التسجيلات من أرشيف الإنترنت (archive.org). صور الشيوخ من ويكيميديا كومنز (ملكية عامة)، ما عدا الشعشاعي برخصة CC BY-SA 4.0.</div>';
+ $('#rback').onclick=()=>{RARE.open=-1;renderRare();el.scrollTop=0};
  $$('#tab-rare .rtr').forEach(b=>b.onclick=()=>rarePlay(+b.dataset.s,+b.dataset.i));
  try{dlRefresh()}catch(e){}
  $$('#tab-rare .rdl').forEach(b=>b.onclick=()=>{const a=+b.dataset.s,i=+b.dataset.i;if(rareHas(a,i)){try{dlDelete([rareKey(a,i)])}catch(e){}rareMarks()}else if(b.dataset.st!=='busy'){rareDl([[a,i]]);rareMarks()}});
- $('#rppp').onclick=()=>{const a=rareAud();if(!a.src)return;if(a.paused){RARE.err='';const p=a.play();if(p&&p.catch)p.catch(()=>{})}else a.pause()};
- const sk=$('#rpsk');
- sk.addEventListener('input',()=>{sk._drag=1});
- sk.addEventListener('change',()=>{const a=RARE.a;if(a&&isFinite(a.duration))a.currentTime=a.duration*sk.value/1000;sk._drag=0});
- $('#rslp').onclick=()=>sleepSheet();
- rareMarks();rarePaint();try{if(dlBusy())rareWatch()}catch(e){}
+ rareWirePlayer();rareMarks();rarePaint();try{if(dlBusy())rareWatch()}catch(e){}
 }
-function renderRare(){if(RARE.cur<0)return rareGrid();return rareList()}
+function rareWirePlayer(){
+ const pp=$('#rppp');if(pp)pp.onclick=()=>{const a=rareAud();if(!a.src)return;if(a.paused){RARE.err='';const p=a.play();if(p&&p.catch)p.catch(()=>{})}else a.pause()};
+ const sk=$('#rpsk');
+ if(sk){sk.oninput=()=>{sk._drag=1};sk.onchange=()=>{const a=RARE.a;if(a&&isFinite(a.duration))a.currentTime=a.duration*sk.value/1000;sk._drag=0}}
+ const sl=$('#rslp');if(sl)sl.onclick=()=>sleepSheet();
+ rarePaint();
+}
+function renderRare(){if(RARE.open<0)return rareGrid();return rareList()}
+/* الرجوع جوّه القسم: صفحة الشيخ ← جريد الشيوخ ← المزيد */
+function rareBack(){
+ const el=$('#tab-rare');
+ if(!el||!el.classList.contains('active'))return false;
+ if(RARE.open>=0){
+  if(RARE.cur>=0){
+   rareStopAll();renderRare();el.scrollTop=0;return true
+  }
+  RARE.open=-1;renderRare();el.scrollTop=0;return true
+ }
+ return false;
+}
+function rareLeave(){RARE.open=-1}
+try{window.__BACKHOOKS=window.__BACKHOOKS||[];window.__BACKHOOKS.push(rareBack)}catch(e){}
