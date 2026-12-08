@@ -1,4 +1,51 @@
 /* ---------- مكتبة الصور: الشاشة والمحرر وبلوك الصفحة الرئيسية ---------- */
+
+/* ---------- مشاركة/حفظ الصورة: مسار واحد للتطبيق وللمتصفح ---------- */
+function cardBlob(url){
+ try{
+  const s=String(url||'');
+  if(s.indexOf('data:')!==0)return null;
+  const comma=s.indexOf(',');
+  const meta=s.slice(5,comma),b64=s.slice(comma+1);
+  const mime=(meta.split(';')[0])||'image/png';
+  const bin=atob(b64),n=bin.length,arr=new Uint8Array(n);
+  for(let i=0;i<n;i++)arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+ }catch(e){return null}
+}
+function cardSaveToDevice(url,name){
+ try{
+  const a=document.createElement('a');a.href=url;a.download=name||'dalil-salatak.png';
+  document.body.appendChild(a);a.click();a.remove();
+  try{window.__lastDownload=name||'dalil-salatak.png'}catch(e){}
+  return true;
+ }catch(e){return false}
+}
+async function cardShareFlow(url,name,onDone){
+ name=name||'dalil-salatak.png';
+ try{
+  if(window.DalilNative&&DalilNative.shareImage){
+   const r=String(DalilNative.shareImage(url));
+   if(r.startsWith('error')){if(cardSaveToDevice(url,name))updMsg('اتنزلت في التنزيلات');else updMsg('تعذر فتح المشاركة: '+r);return}
+   if(onDone)onDone();
+   return;
+  }
+  let file=null;
+  try{
+   const blob=cardBlob(url);
+   if(blob)file=new File([blob],name,{type:blob.type||'image/png'});
+  }catch(e){file=null}
+  if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'دليل صلاتك'});if(onDone)onDone();return}
+   catch(e){
+    if(e&&e.name==='AbortError'){updMsg('المشاركة اتلغت');return}
+   }
+  }
+  if(cardSaveToDevice(url,name))updMsg('اتنزلت في التنزيلات');
+  else updMsg('مقدرناش نحفظ الصورة، جرّب زرار «حفظ في الجهاز»');
+ }catch(e){log('share '+e);if(cardSaveToDevice(url,name))updMsg('اتنزلت في التنزيلات')}
+}
+
 let IMG={cat:'ayah',bg:'navy',size:'post'};
 function imgEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function imgCatName(c){return c==='zikr'?'ذكر':c==='dua'?'دعاء':'آية'}
@@ -68,18 +115,7 @@ function openImgCard(id){
   $$('#imgcard .chip').forEach(b=>b.onclick=()=>{if(b.dataset.ibg){IMG.bg=b.dataset.ibg;IMG.bgTouched=1}if(b.dataset.isz)IMG.size=b.dataset.isz;paint()});
   $('#icx').onclick=()=>o.remove();
   $('#icshare').onclick=async()=>{
-   const btn=$('#icshare');
-   try{
-    if(window.DalilNative&&DalilNative.shareImage){
-     const r=String(DalilNative.shareImage(url));
-     if(r.startsWith('error')){updMsg('تعذر فتح المشاركة: '+r);return}
-     o.remove();return;
-    }
-    const blob=await (await fetch(url)).blob();
-    const file=new File([blob],'dalil-salatak.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'دليل صلاتك'});o.remove();return}
-    btn.textContent='نزّل الصورة من الزرار اللي تحت';
-   }catch(e){updMsg('المشاركة اتلغت')}
+   await cardShareFlow(url,'dalil-salatak.png',()=>o.remove());
   };
  };
  paint();

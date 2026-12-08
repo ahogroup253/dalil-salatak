@@ -84,18 +84,7 @@ function openAyahCard(n,i){
  document.body.appendChild(o);
  $('#aycx').onclick=()=>o.remove();
  $('#aycshare').onclick=async()=>{
-  const btn=$('#aycshare');
-  try{
-   if(window.DalilNative&&DalilNative.shareImage){
-    const r=String(DalilNative.shareImage(url));
-    if(r.startsWith('error')){updMsg('تعذر فتح المشاركة: '+r);return}
-    o.remove();return;
-   }
-   const blob=await (await fetch(url)).blob();
-   const file=new File([blob],'ayah.png',{type:'image/png'});
-   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'آية من القرآن'});o.remove();return}
-   btn.textContent='نزّل الصورة من الزرار اللي تحت';
-  }catch(e){updMsg('المشاركة اتلغت')}
+  await cardShareFlow(url,'ayah.png',()=>o.remove());
  };
 }
 function closeSheet(){const m=$('#aysheet');if(m)m.classList.remove('open')}
