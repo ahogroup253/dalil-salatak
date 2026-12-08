@@ -91,7 +91,7 @@ function wallLoad(){
  return fetch('wall/wallpapers.json').then(r=>r.json()).then(d=>{WALL=d;return d}).catch(e=>{WALL=[];return []});
 }
 function wallHTML(list){
- const credit=w=>imgEsc(w.author)+' · '+imgEsc(w.license);
+ const credit=w=>{const a=String(w.author||'').replace(/\s+/g,' ').trim();return imgEsc(a.length>24?a.slice(0,24)+'…':a)+'<br>'+imgEsc(w.license)};
  return '<div class="wgrid">'+list.map(w=>'<button class="wgt" data-wid="'+w.id+'"><img src="'+w.file+'" alt=""><span>'+credit(w)+'</span></button>').join('')+'</div>'+
  '<div class="loc" style="line-height:1.9;margin-top:14px">الصور من ويكيميديا كومنز، كل صورة معاها اسم مصورها وترخيصها ورابط صفحتها الأصلية. الصور مرخّصة للاستخدام بإعادة النشر مع ذكر المصدر، والصور دي مصغّرة ١٠٨٠×١٩٢٠ عشان حجم التطبيق.</div>';
 }
