@@ -794,4 +794,9 @@ async function startApp(){
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&IS_NATIVE&&Date.now()-(+localStorage.updChk||0)>180000)checkUpdate(false)}catch(e){}});
 applyTheme();
 if(IS_NATIVE){gateCheck()}
-else{$('#gate').classList.add('hidden');try{localStorage.tourDone='1'}catch(e){}applyTheme();startApp()}
+else{$('#gate').classList.add('hidden');try{localStorage.tourDone='1'}catch(e){}
+ const _q=new URLSearchParams(location.search);
+ const _th=_q.get('theme');if(_th)localStorage.theme=_th;
+ applyTheme();startApp();
+ const _tab=_q.get('tab');if(_tab)setTimeout(()=>{try{goTab(_tab)}catch(e){}},80);
+ const _op=_q.get('open');if(_op)setTimeout(()=>{try{openImgCard(_op)}catch(e){}},900);}
