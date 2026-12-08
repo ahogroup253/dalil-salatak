@@ -309,6 +309,54 @@ function sleepTick(){
  if(b){b.dataset.on='1';b.textContent='مؤقت الإيقاف · '+sleepTxt()}
 }
 setInterval(sleepTick,1000);
+function sleepCustomGet(){try{const v=+(localStorage.sleepCustom||0);return (v>=1&&v<=360)?v:0}catch(e){return 0}}
+function sleepCustomSave(m){try{localStorage.sleepCustom=String(m)}catch(e){}}
+function sleepMinTxt(m){const h=Math.floor(m/60),mm=m%60;if(h&&mm)return ar(h)+' س '+ar(mm)+' د';if(h)return ar(h)+' ساعة';return ar(mm)+' دقيقة'}
+function sleepPicker(){
+ let o=$('#slpick');if(o){o.remove();return}
+ let m=sleepCustomGet()||15;
+ const H=()=>Math.floor(m/60),M=()=>m%60;
+ o=document.createElement('div');o.id='slpick';
+ o.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(3,8,20,.86);display:flex;align-items:center;justify-content:center;padding:18px';
+ const draw=()=>{
+  o.innerHTML=`<div style="width:100%;background:linear-gradient(180deg,#13284f,#0b1730);border:1px solid rgba(212,175,55,.45);border-radius:20px;padding:18px 16px 16px">
+   <div style="font:700 21px Amiri;color:var(--gold2);text-align:center">وقت مخصص</div>
+   <div style="font:12.5px Cairo;color:var(--mut);text-align:center;margin:4px 0 16px">من دقيقة واحدة لحد ٦ ساعات</div>
+   <div style="display:flex;gap:14px;justify-content:center">
+    <div style="flex:1;text-align:center">
+     <div style="font:12.5px Cairo;color:var(--mut);margin-bottom:8px">ساعات</div>
+     <div style="display:flex;align-items:center;justify-content:center;gap:8px">
+      <button class="slst" data-k="h" data-d="-1" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 20px Cairo">−</button>
+      <div style="min-width:56px;font:700 30px Cairo;color:#fff;font-variant-numeric:tabular-nums">${ar(H())}</div>
+      <button class="slst" data-k="h" data-d="1" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 20px Cairo">+</button>
+     </div>
+    </div>
+    <div style="flex:1;text-align:center">
+     <div style="font:12.5px Cairo;color:var(--mut);margin-bottom:8px">دقايق</div>
+     <div style="display:flex;align-items:center;justify-content:center;gap:8px">
+      <button class="slst" data-k="m" data-d="-5" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 20px Cairo">−</button>
+      <div style="min-width:56px;font:700 30px Cairo;color:#fff;font-variant-numeric:tabular-nums">${ar(M())}</div>
+      <button class="slst" data-k="m" data-d="5" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 20px Cairo">+</button>
+     </div>
+    </div>
+   </div>
+   <div id="slptot" style="margin:16px 0 4px;text-align:center;font:600 15px Cairo;color:var(--gold)">${sleepMinTxt(m)}</div>
+   <button id="slpok" style="margin-top:12px;width:100%;padding:14px;border:0;border-radius:14px;font:700 17px Cairo;color:#0a1530;background:linear-gradient(180deg,var(--gold2),var(--gold));${m<1?'opacity:.5':''}">تم</button>
+   <button id="slpback" style="margin-top:6px;width:100%;padding:10px;border:0;background:none;color:var(--mut);font:600 14px Cairo">رجوع</button>
+  </div>`;
+  o.querySelectorAll('.slst').forEach(b=>b.onclick=()=>{
+   const k=b.dataset.k,d=+b.dataset.d;
+   let v=m;
+   if(k==='h')v=m+d*60; else v=m+d;
+   m=Math.max(1,Math.min(360,v));
+   draw();
+  });
+  const okb=o.querySelector('#slpok');if(okb)okb.onclick=()=>{if(m<1)return;sleepCustomSave(m);sleepSet(m);o.remove();const sh=$('#slpsheet');if(sh)sh.remove();if(lv==='player')renderPlayerView()};
+  const bkb=o.querySelector('#slpback');if(bkb)bkb.onclick=()=>o.remove();
+ };
+ draw();
+ document.body.appendChild(o);
+}
 function sleepSheet(){
  let o=$('#slpsheet');
  if(o){o.remove();return}
@@ -319,12 +367,18 @@ function sleepSheet(){
   <div style="font:700 20px Amiri;color:var(--gold2)">مؤقت الإيقاف</div>
   <div style="font:12.5px Cairo;color:var(--mut);margin:4px 0 14px">هيتوقف التشغيل لوحده لما الوقت يخلص</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${opts.map(x=>`<button class="slpo" data-m="${x[1]}" style="padding:14px;border-radius:14px;border:1px solid rgba(212,175,55,.3);background:rgba(15,33,71,.9);color:var(--txt);font:600 15px Cairo">${x[0]}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+   <button id="slpcus" style="flex:1;padding:14px;border-radius:14px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.1);color:var(--gold2);font:600 15px Cairo">وقت مخصص${sleepCustomGet()?' · '+sleepMinTxt(sleepCustomGet()):''}</button>
+   <button id="slpedit" style="width:64px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:var(--mut);font:600 13px Cairo">تعديل</button>
+  </div>
   <button id="slpc" style="margin-top:12px;width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:var(--mut);font:600 15px Cairo">إلغاء المؤقت</button>
   <button id="slpx" style="margin-top:6px;width:100%;padding:10px;border:0;background:none;color:var(--mut);font:600 14px Cairo">إغلاق</button>
  </div>`;
  document.body.appendChild(o);
  o.querySelectorAll('.slpo').forEach(b=>b.onclick=()=>{sleepSet(+b.dataset.m);o.remove()});
  $('#slpc').onclick=()=>{sleepClear();o.remove();if(lv==='player')renderPlayerView();try{updMsg('اتلغى مؤقت الإيقاف')}catch(e){}};
+ $('#slpcus').onclick=()=>{const v=sleepCustomGet();if(v){sleepSet(v);o.remove()}else{sleepPicker()}};
+ $('#slpedit').onclick=()=>sleepPicker();
  $('#slpx').onclick=()=>o.remove();
 }
 
