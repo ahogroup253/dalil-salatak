@@ -91,8 +91,8 @@ function renderPrayer(){
  $('#tab-prayer').innerHTML=`<div class="phd"><div class="phdtop"><h2>دليل صلاتك</h2>
   <div class="phdpill" id="hdpill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg> <span>${placeName()}</span></div></div><div class="date phddate">${dt} · ${hijri()}</div>
  <div id="updbar" style="display:none"></div>
- <div class="hero" style="margin-top:14px"><div class="lbl">الصلاة القادمة</div><div class="nm">${nx.n}</div><div class="cd" id="cd">--:--:--</div><div class="tm">${fmt(nx.d)}</div>
-  <div class="phpills"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M18 16H6l1.6-2.4V10a4.4 4.4 0 018.8 0v3.6z"/><path d="M10 19h4"/></svg> الأذان يفتح الشاشة لوحده</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> تنبيه قبلها 15 د</span></div></div>
+ <div class="hero arch" style="margin-top:14px"><div class="archstars"><span>✦</span><span>✦</span><span>✦</span></div><div class="lbl">الصلاة القادمة</div><div class="nm">${nx.n}</div><div class="cd" id="cd">--:--:--</div><div class="tm">${fmt(nx.d)}</div></div>
+  <div class="phpills"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M18 16H6l1.6-2.4V10a4.4 4.4 0 018.8 0v3.6z"/><path d="M10 19h4"/></svg> الأذان يفتح الشاشة لوحده</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> تنبيه قبلها 15 د</span></div>
  <div class="ppcards">${chips}</div>
  <div class="pcap" id="hpmtime">الشروق ${fmt(t.sunrise)} · الطريقة: ${methodName()}</div>
  <div class="pduo">
@@ -114,6 +114,15 @@ function tick(){const el=$('#cd');if(!el)return;const nx=nextPrayer(),s=Math.max
  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;el.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');if(s===0)renderPrayer()}
 setInterval(tick,1000);
 
+/* ---------- appearance: day / night / system ---------- */
+function themePref(){const t=localStorage.theme;return (t==='day'||t==='night')?t:'sys'}
+function themeResolved(){const p=themePref();if(p!=='sys')return p;try{return matchMedia('(prefers-color-scheme: dark)').matches?'night':'day'}catch(e){return 'night'}}
+function applyTheme(){const r=themeResolved();document.documentElement.dataset.theme=r;
+ try{const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',r==='day'?'#f5eddd':'#060d1f')}catch(e){}}
+function setTheme(v){try{localStorage.theme=v}catch(e){}applyTheme();
+ try{renderSet()}catch(e){}try{renderMore()}catch(e){}try{renderPrayer()}catch(e){}}
+applyTheme();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(themePref()==='sys')applyTheme()})}catch(e){}
 const preOn=()=>localStorage.pre!=='0';
 const METHODS=[['Egyptian','الهيئة المصرية العامة للمساحة'],['MuslimWorldLeague','رابطة العالم الإسلامي'],['UmmAlQura','أم القرى (السعودية)'],['Karachi','كراتشي'],['Dubai','دبي'],['Qatar','قطر'],['Kuwait','الكويت'],['Singapore','سنغافورة'],['Turkey','تركيا'],['Tehran','طهران'],['NorthAmerica','أمريكا الشمالية (ISNA)'],['MoonsightingCommittee','لجنة رؤية الهلال']];
 const CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['المنصورة',31.0409,31.3785],['طنطا',30.7865,31.0004],['الزقازيق',30.5877,31.502],['بورسعيد',31.2653,32.3019],['السويس',29.9668,32.5498],['الإسماعيلية',30.6043,32.2715],['دمياط',31.4165,31.8133],['الفيوم',29.3084,30.8428],['بني سويف',29.0661,31.0994],['المنيا',28.1099,30.7503],['أسيوط',27.1809,31.1837],['سوهاج',26.5591,31.6957],['قنا',26.1551,32.716],['الأقصر',25.6872,32.6396],['أسوان',24.0889,32.8998],['الغردقة',27.2579,33.8116],['شرم الشيخ',27.9158,34.3299],['مرسى مطروح',31.3543,27.2373]];
@@ -501,7 +510,7 @@ function setExtraHtml(){
 }
 function renderSet(){
  const bgCard=i=>`<button class="bgc ${OPT.bg===i?'on':''}" data-i="${i}">${i?`<img src="bg/${i}.jpg" alt="">`:'<div class="plain"></div>'}<span>${BGS[i].n}</span></button>`;
- $('#tab-set').innerHTML=`<h2>الإعدادات</h2><div class="date">اختار صوت الأذان وخلفية شاشته</div>
+ $('#tab-set').innerHTML=`<h2>الإعدادات</h2><div class="date">اختار صوت الأذان وخلفية شاشته</div><h3 class="sh">المظهر</h3><div class="themebar"><button class="thb${themePref()==='day'?' on':''}" data-th="day">نهاري</button><button class="thb${themePref()==='night'?' on':''}" data-th="night">ليلي</button><button class="thb${themePref()==='sys'?' on':''}" data-th="sys">حسب النظام</button></div><div class="tfs">الشكل ده بيطبّق على التطبيق كله، مش الصفحة الرئيسية بس.</div>
  <h3 class="sh">صوت الأذان</h3>`+ADH.map((x,j)=>`<div class="rec ${OPT.adhan===j+1?'on':''}" data-i="${j+1}"><span class="av">${ar(j+1)}</span><div style="flex:1;text-align:right"><div class="nm">${x.n}</div><div class="ty">${x.d}</div></div><span class="pvb" data-i="${j+1}">${pvIdx===j+1?'⏹':'▶'}</span></div>`).join('')+
  `<div class="rec ${OPT.adhan===5?'on':''}" data-i="5"><span class="av">♪</span><div style="flex:1;text-align:right"><div class="nm">ملف من تلفونك</div><div class="ty">${hasCustom?'اتحدد ملف · اضغط عشان تختاره':'لسه ماحددتش ملف'}</div></div><span class="pvb" data-i="5">${pvIdx===5?'⏹':'▶'}</span></div>
  <button class="pickb" id="tst" style="width:100%;background:none">▶ جرّب الأذان (شاشة كاملة بالصوت والخلفية المختارين)</button>
@@ -527,6 +536,7 @@ function renderSet(){
  <h3 class="sh">خلفية شاشة الأذان</h3><div class="bgg">${BGS.map((_,i)=>bgCard(i)).join('')}</div>
  <div class="loc" style="line-height:1.9;margin-top:18px">المطوّر: مهندس هادي خليفه</div>`;
  $$('#tab-set .rec').forEach(el=>el.onclick=e=>{const i=+el.dataset.i;if(e.target.classList.contains('pvb')){togglePv(i);return}if(i===5&&!hasCustom){customMsg='اختار ملف الأول';renderSet();return}saveOpt('adhan',i);renderSet()});
+ $$('#tab-set .thb').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
  const b12=$('#h12b'),b24=$('#h24b');
  if(b12)b12.onclick=()=>{localStorage.h24='0';afterTimeChange()};
  if(b24)b24.onclick=()=>{localStorage.h24='1';afterTimeChange()};
@@ -780,5 +790,6 @@ async function startApp(){
   try{setTimeout(()=>loadDlCount(),1200)}catch(e){log('dl start '+e)}}
 }
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&IS_NATIVE&&Date.now()-(+localStorage.updChk||0)>180000)checkUpdate(false)}catch(e){}});
+applyTheme();
 if(IS_NATIVE){gateCheck()}
-else{$('#gate').classList.add('hidden');try{localStorage.tourDone='1'}catch(e){}startApp()}
+else{$('#gate').classList.add('hidden');try{localStorage.tourDone='1'}catch(e){}applyTheme();startApp()}
