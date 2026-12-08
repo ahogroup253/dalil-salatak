@@ -324,12 +324,14 @@ function sleepClear(){
 function sleepFire(){
  if(!sleepUntilMs())return;
  sleepClear();
+ try{if(typeof RARE!=='undefined'&&RARE.a&&!RARE.a.paused){RARE.a.pause();RARE.err='تم إيقاف التشغيل — المؤقت خلص';rarePaint()}}catch(e){}
  try{stopAudio()}catch(e){}
  try{updMsg('تم إيقاف التشغيل — المؤقت خلص')}catch(e){}
  try{if(lv==='player')renderPlayerView()}catch(e){}
 }
 window.__sleepFire=sleepFire;
 function sleepTick(){
+ try{if(typeof rareSleepPaint==='function')rareSleepPaint()}catch(e){}
  if(!sleepUntilMs()){const b=$('#slpb');if(b&&b.dataset.on==='1'){b.dataset.on='0';b.textContent='مؤقت الإيقاف'}return}
  if(sleepLeft()<=0){sleepFire();return}
  const b=$('#slpb');
@@ -673,7 +675,7 @@ async function loadDlCount(){
 
 /* ---------- in-app update ---------- */
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
-const APP_CODE=33,APP_NAME='3.21';
+const APP_CODE=36,APP_NAME='3.24';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
 function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
@@ -727,7 +729,7 @@ function showUpdate(j,cur){
 
 /* ---------- tabs & start ---------- */
 function goTabRaw(n){const nb=SUB[n]?'more':n;$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));$$('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));
- if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='img')safe('img',renderImgLib);if(n==='adv')safe('adv',renderAdvice);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
+ if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='rare')safe('rare',renderRare);if(n==='img')safe('img',renderImgLib);if(n==='adv')safe('adv',renderAdvice);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
  if(pvIdx&&n!=='set'){try{NB&&NB.stopPreview()}catch(e){}pvIdx=0;safe('set',renderSet)}}
 /* ---------- navigation stack: one in-memory stack, one history sentinel ---------- */
 let ST=[{k:'tab',t:'prayer'}],sentinelUp=false,lastRootBack=0;
