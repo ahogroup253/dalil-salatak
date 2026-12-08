@@ -74,3 +74,23 @@ Photos supplied by the app publisher: محمد الطبلاوي, ياسر سلا
    - Sami Al-Dosari: portrait supplied by the app owner (not from Wikimedia Commons)
    Licence texts: https://creativecommons.org/licenses/by-sa/4.0/ , https://creativecommons.org/licenses/by/4.0/ ,
    https://creativecommons.org/licenses/by/3.0/ , https://creativecommons.org/publicdomain/zero/1.0/
+
+10. Wallpaper photos (bundled images, Wikimedia Commons)
+   Every photo below is used under its licence with the photographer credited in the app
+   and on the exported image. Files are resized to 1080x1920 and re-encoded as JPEG.
+   No photo is under a share-alike licence.
+   - w01: Gaspare Fossati (artist, 1809-1883) Louis Haghe (lithographer, 1806-18 - Public domain - https://commons.wikimedia.org/wiki/File:Gaspare_Fossati_-_Louis_Haghe_-_Vue_g%C3%A9n%C3%A9rale_de_la_grande_nef,_en_regardant_l%27occident_(Hagia_Sophia_-_Ayasofya_Mosque_nave).jpg
+   - w02: Phillip Maiwald Nikopol - CC BY 3.0 - https://commons.wikimedia.org/wiki/File:Sheikh-Lotf-Allah_mosque_wall_and_ceiling.jpg
+   - w03: AIDEPCUL - CC BY 4.0 - https://commons.wikimedia.org/wiki/File:Shah-i-Zinda_ichki_o%E2%80%98tish_ravoqlari.jpg
+   - w04: AIDEPCUL - CC BY 4.0 - https://commons.wikimedia.org/wiki/File:Shah-i-Zinda_ravoqli_ichki_yo%E2%80%98lagi.jpg
+   - w05: GourmetBean - CC BY 4.0 - https://commons.wikimedia.org/wiki/File:Two-tiered_arches_at_the_Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba.jpg
+   - w06: Jorge Láscar from Melbourne, Australia - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Geometric_Islamic_patterns_on_the_Foyer_of_the_Petronas_Towers_(18952680436).jpg
+   - w07: Mike Prince from Bangalore, India - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Islamic_Art_(4782241406).jpg
+   - w08: David Merrett from Daventry, England - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Islamic_Geometric_Pattern_(38927862194).jpg
+   - w09: Sadat Shami - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Islamic_tile.jpg
+   - w10: Mir Hossein Khoshnevis - Public domain - https://commons.wikimedia.org/wiki/File:Arabic_Calligraphy_-_Mir_Hosayn_-_1293_AH_-_Islamic_Consultative_Assembly_Museum_of_Iran.jpg
+   - w11: Abbas - Public domain - https://commons.wikimedia.org/wiki/File:Persian_Calligraphy_-_Abbas_-_Islamic_Consultative_Assembly_Museum_of_Iran.jpg
+   - w12: Attributed to Mirza Gholam Reza Esfahani - Public domain - https://commons.wikimedia.org/wiki/File:Persian_Calligraphy_-_Attributed_to_Gholamreza_-_Islamic_Consultative_Assembly_Museum_of_Iran.jpg
+   - w13: Vyacheslav Argenberg - CC BY 4.0 - https://commons.wikimedia.org/wiki/File:Sand_dunes_2,_Libyan_Desert,_Dakhla_Oasis,_Egypt.jpg
+   - w14: ESO/C. Malin - CC BY 4.0 - https://commons.wikimedia.org/wiki/File:Crescent_(malin_2781).jpg
+   - w15: ESO and Andy Strappazzon - CC BY 3.0 - https://commons.wikimedia.org/wiki/File:Crescent_Moon_ESO.jpg

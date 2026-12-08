@@ -599,9 +599,9 @@ async function renderHadith(){
  else if(H.book>=0){for(let i=0;i<d.h.length;i++)if(d.h[i][1]===H.book)idx.push(i)}
  const showList=q||H.book>=0;
  let html=`<div class="hs"><input id="hq" type="search" placeholder="ابحث في الأحاديث (بالعربي)" value="${esc(H.q)}"><button id="hgo" class="conf">بحث</button></div>`;
- html+=`<div class="hs"><select id="hbk"><option value="-1">كل الكتب (${d.b.length})</option>${d.b.map((n,i)=>`<option value="${i}" ${H.book===i?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
+ html+=`<div class="hs"><select id="hbk"><option value="-1">كل الكتب (${d.b.length})</option>${d.b.map((n,i)=>`<option value="${i}" ${H.book===i?'selected':''}>${esc(hbkName(H.col,i))}</option>`).join('')}</select></div>`;
  if(showList){const per=25,tot=idx.length,pages=Math.max(1,Math.ceil(tot/per));H.page=Math.min(H.page,pages);
-  html+=`<div class="date">${ar(tot)} حديث</div>`+idx.slice((H.page-1)*per,H.page*per).map(i=>{const x=d.h[i];return `<div class="hd"><div class="ht">${esc(x[2])}</div><div class="hr">${HB[H.col].n} · ${esc(d.b[x[1]])} · حديث رقم ${ar(x[0])}</div></div>`}).join('')+
+  html+=`<div class="date">${ar(tot)} حديث</div>`+idx.slice((H.page-1)*per,H.page*per).map(i=>{const x=d.h[i];return `<div class="hd"><div class="ht">${esc(x[2])}</div><div class="hr">${HB[H.col].n} · ${esc(hbkName(H.col,x[1]))} · حديث رقم ${ar(x[0])}</div></div>`}).join('')+
   `<div class="pg"><button id="hp" class="conf" ${H.page<=1?'disabled':''}>السابق</button><span>${ar(H.page)} / ${ar(pages)}</span><button id="hn" class="conf" ${H.page>=pages?'disabled':''}>التالي</button></div>`}
  else html+=`<div class="date" style="margin-top:14px">اختار كتاب من القايمة أو اكتب كلمة في البحث.</div>`;
 
@@ -799,4 +799,5 @@ else{$('#gate').classList.add('hidden');try{localStorage.tourDone='1'}catch(e){}
  const _th=_q.get('theme');if(_th)localStorage.theme=_th;
  applyTheme();startApp();
  const _tab=_q.get('tab');if(_tab)setTimeout(()=>{try{goTab(_tab)}catch(e){}},80);
+ const _cat=_q.get('cat');if(_cat)setTimeout(()=>{try{IMG.cat=_cat;renderImgLib()}catch(e){}},500);
  const _op=_q.get('open');if(_op)setTimeout(()=>{try{openImgCard(_op)}catch(e){}},900);}
