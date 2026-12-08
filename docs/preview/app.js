@@ -311,7 +311,9 @@ function sleepTick(){
 setInterval(sleepTick,1000);
 function sleepCustomGet(){try{const v=+(localStorage.sleepCustom||0);return (v>=1&&v<=360)?v:0}catch(e){return 0}}
 function sleepCustomSave(m){try{localStorage.sleepCustom=String(m)}catch(e){}}
-function sleepMinTxt(m){const h=Math.floor(m/60),mm=m%60;if(h&&mm)return ar(h)+' س '+ar(mm)+' د';if(h)return ar(h)+' ساعة';return ar(mm)+' دقيقة'}
+function sleepHourWord(h){return h===1?'ساعة':(h===2?'ساعتين':ar(h)+' ساعات')}
+function sleepMinWord(m){return m===1?'دقيقة':(m===2?'دقيقتين':(m>=3&&m<=10?ar(m)+' دقايق':ar(m)+' دقيقة'))}
+function sleepMinTxt(m){const h=Math.floor(m/60),mm=m%60;if(h&&mm)return sleepHourWord(h)+' و'+sleepMinWord(mm);if(h)return sleepHourWord(h);return sleepMinWord(mm)}
 function sleepPicker(){
  let o=$('#slpick');if(o){o.remove();return}
  let m=sleepCustomGet()||15;
@@ -322,22 +324,20 @@ function sleepPicker(){
   o.innerHTML=`<div style="width:100%;background:linear-gradient(180deg,#13284f,#0b1730);border:1px solid rgba(212,175,55,.45);border-radius:20px;padding:18px 16px 16px">
    <div style="font:700 21px Amiri;color:var(--gold2);text-align:center">وقت مخصص</div>
    <div style="font:12.5px Cairo;color:var(--mut);text-align:center;margin:4px 0 16px">من دقيقة واحدة لحد ٦ ساعات</div>
-   <div style="display:flex;gap:14px;justify-content:center">
-    <div style="flex:1;text-align:center">
-     <div style="font:12.5px Cairo;color:var(--mut);margin-bottom:8px">ساعات</div>
-     <div style="display:flex;align-items:center;justify-content:center;gap:8px">
-      <button class="slst" data-k="h" data-d="-1" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 20px Cairo">−</button>
-      <div style="min-width:56px;font:700 30px Cairo;color:#fff;font-variant-numeric:tabular-nums">${ar(H())}</div>
-      <button class="slst" data-k="h" data-d="1" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 20px Cairo">+</button>
-     </div>
+   <div style="margin-bottom:12px">
+    <div style="font:12.5px Cairo;color:var(--mut);text-align:center;margin-bottom:6px">ساعات</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+     <button class="slst" data-k="h" data-d="1" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 22px Cairo">+</button>
+     <div style="min-width:72px;text-align:center;font:700 32px Cairo;color:#fff;font-variant-numeric:tabular-nums">${ar(H())}</div>
+     <button class="slst" data-k="h" data-d="-1" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 22px Cairo">−</button>
     </div>
-    <div style="flex:1;text-align:center">
-     <div style="font:12.5px Cairo;color:var(--mut);margin-bottom:8px">دقايق</div>
-     <div style="display:flex;align-items:center;justify-content:center;gap:8px">
-      <button class="slst" data-k="m" data-d="-5" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 20px Cairo">−</button>
-      <div style="min-width:56px;font:700 30px Cairo;color:#fff;font-variant-numeric:tabular-nums">${ar(M())}</div>
-      <button class="slst" data-k="m" data-d="5" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 20px Cairo">+</button>
-     </div>
+   </div>
+   <div>
+    <div style="font:12.5px Cairo;color:var(--mut);text-align:center;margin-bottom:6px">دقايق</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+     <button class="slst" data-k="m" data-d="5" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 22px Cairo">+</button>
+     <div style="min-width:72px;text-align:center;font:700 32px Cairo;color:#fff;font-variant-numeric:tabular-nums">${ar(M())}</div>
+     <button class="slst" data-k="m" data-d="-5" style="width:56px;height:48px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,33,71,.9);color:var(--gold2);font:700 22px Cairo">−</button>
     </div>
    </div>
    <div id="slptot" style="margin:16px 0 4px;text-align:center;font:600 15px Cairo;color:var(--gold)">${sleepMinTxt(m)}</div>
