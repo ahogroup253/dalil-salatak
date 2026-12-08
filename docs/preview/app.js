@@ -800,4 +800,5 @@ else{$('#gate').classList.add('hidden');try{localStorage.tourDone='1'}catch(e){}
  applyTheme();startApp();
  const _tab=_q.get('tab');if(_tab)setTimeout(()=>{try{goTab(_tab)}catch(e){}},80);
  const _cat=_q.get('cat');if(_cat)setTimeout(()=>{try{IMG.cat=_cat;renderImgLib()}catch(e){}},500);
- const _op=_q.get('open');if(_op)setTimeout(()=>{try{openImgCard(_op)}catch(e){}},900);}
+ const _op=_q.get('open');if(_op)setTimeout(()=>{try{openImgCard(_op)}catch(e){}},900);
+ const _wl=_q.get('wall');if(_wl)setTimeout(()=>{try{wallLoad().then(()=>openWall(_wl))}catch(e){}},1200);}

@@ -40,10 +40,11 @@ const PHOTO_CACHE={};
 function cardPhoto(o){
  return new Promise(res=>{
   const go=im=>{try{res(cardCanvas(Object.assign({},o,{img:im})).toDataURL('image/png'))}catch(e){res('')}};
+  const waitFont=fn=>{try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fn).catch(fn);else fn()}catch(e){fn()}};
   const c=PHOTO_CACHE[o.photo];
-  if(c&&c.complete&&c.naturalWidth)return go(c);
+  if(c&&c.complete&&c.naturalWidth)return waitFont(()=>go(c));
   const im=new Image();
-  im.onload=()=>{PHOTO_CACHE[o.photo]=im;go(im)};
+  im.onload=()=>{PHOTO_CACHE[o.photo]=im;waitFont(()=>go(im))};
   im.onerror=()=>res('');
   im.src=o.photo;
  });
@@ -63,7 +64,7 @@ function cardCanvas(o){
   const sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc;
   x.drawImage(o.img,(W-dw)/2,(H-dh)/2,dw,dh);
   const ov=x.createLinearGradient(0,0,0,H);
-  ov.addColorStop(0,'rgba(6,10,20,.55)');ov.addColorStop(.45,'rgba(6,10,20,.28)');ov.addColorStop(1,'rgba(6,10,20,.62)');
+  ov.addColorStop(0,'rgba(6,10,20,.62)');ov.addColorStop(.45,'rgba(6,10,20,.44)');ov.addColorStop(1,'rgba(6,10,20,.70)');
   x.fillStyle=ov;x.fillRect(0,0,W,H);
  }else if(bgd.id==='ivory'){
   g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fdf8ec');g.addColorStop(.55,'#f5ecd8');g.addColorStop(1,'#ece0c7');
@@ -107,8 +108,11 @@ function cardCanvas(o){
  const tTop=top+20,tBot=bot-40;
  let fs=Math.round(W*(o.img?0.074:0.044)),lines=[],lh=0;
  for(;;){
-  lines=cardWrap(x,o.text,maxW,fs);lh=Math.round(fs*2.15);
-  if(lines.length*lh<=(tBot-tTop)||fs<=Math.round(W*0.018))break;
+  lines=cardWrap(x,o.text,maxW,fs);lh=Math.round(fs*(o.img?2.45:2.15));
+  let widest=0;lines.forEach(l=>{const w2=x.measureText(l).width;if(w2>widest)widest=w2});
+  const lastW=lines.length>1?x.measureText(lines[lines.length-1]).width:maxW;
+  const fits=(lines.length*lh<=(tBot-tTop))&&(widest<=maxW*1.03)&&(lastW>=maxW*0.34);
+  if(fits||fs<=Math.round(W*0.018))break;
   fs-=2;
  }
  const bh=lines.length*lh;
