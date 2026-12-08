@@ -23,6 +23,25 @@ const AFALL='Minshawy_Murattal_128kbps';
 function snm(n){try{const q=QURAN||window.QURAN_DATA;return q[n-1].name.replace('سُورَةُ ','')}catch(e){return 'سورة '+n}}
 function esc2(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
+/* ---------- reading text size ---------- */
+const QFS_KEY='qfs',QFS_L=[1,1.2,1.45,1.7],QFS_N=['عادي','كبير','أكبر','ضخم'];
+function qfsGet(){const v=+(localStorage.getItem(QFS_KEY)||0);return QFS_L.indexOf(v)>=0?v:1.2}
+function qfsApply(){try{document.documentElement.style.setProperty('--qfs',String(qfsGet()))}catch(e){}
+ try{const t=$('#mptxt');if(t&&typeof MP!=='undefined'&&MP.open&&typeof mpFit==='function')mpFit()}catch(e){}}
+function qfsSet(v){try{localStorage.setItem(QFS_KEY,String(v))}catch(e){}qfsApply()}
+function qfsSheet(){
+ let m=$('#qfsheet');if(!m){m=document.createElement('div');m.id='qfsheet';m.className='asheet';document.body.appendChild(m)}
+ const cur=qfsGet();
+ m.innerHTML='<div class="asc"><div class="ashd"><b>حجم خط المصحف</b><button id="qfsx" aria-label="إغلاق">✕</button></div>'+
+  '<div class="qfsamp">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>'+
+  '<div class="chips">'+QFS_L.map((v,i)=>'<button class="chip'+(v===cur?' on':'')+'" data-v="'+v+'">'+QFS_N[i]+'</button>').join('')+'</div>'+
+  '<div class="loc">الحجم بيتحفظ على جهازك، وبيتطبّق على المصحف وصفحة الآية.</div></div>';
+ m.classList.add('open');
+ $('#qfsx').onclick=()=>m.classList.remove('open');
+ $$('#qfsheet .chip').forEach(b=>b.onclick=()=>{qfsSet(+b.dataset.v);$$('#qfsheet .chip').forEach(x=>x.classList.toggle('on',x===b))});
+}
+try{qfsApply()}catch(e){}
+
 function bmAll(){try{const a=JSON.parse(localStorage[BMS]||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function bmSave(a){try{localStorage[BMS]=JSON.stringify(a)}catch(e){}}
 function bmFind(s,a){return bmAll().find(x=>x.s===s&&x.a===a)||null}
@@ -220,7 +239,7 @@ function mpBms(){try{return JSON.parse(localStorage.getItem(MPB)||'[]')}catch(e)
 function mpMark(){
  let el=$('#mpage');
  if(!el){el=document.createElement('div');el.id='mpage';el.className='mpage';
-  el.innerHTML='<div class="mp-top"><span id="mpsura"></span><span id="mpjuz"></span><span id="mpno"></span></div>'+
+  el.innerHTML='<div class="mp-top"><span id="mpsura"></span><span id="mpjuz"></span><span id="mpno"></span><button id="mp-fs" class="mp-fsb" aria-label="حجم الخط">حجم</button></div>'+
    '<div class="mp-body" id="mpbody"><div class="mp-txt" id="mptxt"></div></div><div class="mp-pgno" id="mppgn"></div>'+
    '<div class="mp-foot"><button id="mp-close">إغلاق</button><button id="mp-bm">علامة</button><button id="mp-pg">صفحة</button><button id="mp-jz">الجزء</button><button id="mp-idx">الفهرس</button></div>'+
    '<div class="mp-sheet" id="mpsheet"></div>';
@@ -230,11 +249,17 @@ function mpMark(){
   $('#mp-pg').onclick=()=>mpAskPage();
   $('#mp-jz').onclick=()=>mpSheetJuz();
   $('#mp-idx').onclick=()=>mpSheetSurahs();
+  const _fsb=$('#mp-fs');if(_fsb)_fsb.onclick=()=>qfsSheet();
   const b=$('#mpbody');let x0=0,y0=0;
   window.addEventListener('resize',function(){if(MP.open)mpFit()});
-  b.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  b.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;MP._sw=0},{passive:true});
   b.addEventListener('touchend',e=>{const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;
-   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){if(dx>0)mpGo(MP.p+1,'next');else mpGo(MP.p-1,'prev')}},{passive:true});
+   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){MP._sw=1;if(dx>0)mpGo(MP.p+1,'next');else mpGo(MP.p-1,'prev')}},{passive:true});
+  el.addEventListener('click',function(e){
+   if(e.target.closest('button,input,.mp-sheet,.mp-top,.mp-foot,.mp-pgno'))return;
+   if(MP._sw){MP._sw=0;return}
+   mpToggleUI();
+  });
  }
  return el}
 function pgCards(){
@@ -248,11 +273,17 @@ function pgCards(){
 function mpFit(){
  const _b=$('#mpbody'),_t=$('#mptxt');if(!_b||!_t)return;
  if(_b.clientHeight<40)return;
+ const _m=(typeof qfsGet==='function')?qfsGet():1;
  let _lo=10,_hi=48,_best=10;
  _t.style.fontSize=_hi+'px';
- if(_b.scrollHeight<=_b.clientHeight+1){_b.scrollTop=0;return}
+ if(_b.scrollHeight<=_b.clientHeight+1){_t.style.fontSize=Math.round(_hi*_m*10)/10+'px';_b.scrollTop=0;return}
  while(_hi-_lo>0.4){const _mid=(_lo+_hi)/2;_t.style.fontSize=_mid+'px';if(_b.scrollHeight<=_b.clientHeight+1){_best=_mid;_lo=_mid}else{_hi=_mid}}
- _t.style.fontSize=_best+'px';_b.scrollTop=0;
+ _t.style.fontSize=Math.round(_best*_m*10)/10+'px';_b.scrollTop=0;
+}
+function mpToggleUI(){
+ const el=$('#mpage');if(!el)return;
+ el.classList.toggle('clean');
+ setTimeout(function(){try{mpFit()}catch(e){}},90);
 }
 function mpGo(p,dir){
  if(!(p>=1))p=1;if(p>604)p=604;if(MP.range){if(p<MP.range[0])p=MP.range[0];if(p>MP.range[1])p=MP.range[1]}MP.p=p;
@@ -261,7 +292,7 @@ function mpGo(p,dir){
  v.forEach(([s,a,t])=>{
   if(a===1){html+='<div class="mp-sura">سُورَةُ '+QURAN_DATA[s-1].name.replace('سُورَةُ ','')+'</div>';
    if(s!==1&&s!==9){const _tk=t.split(' ');if(_tk.length>4&&_tk[0].replace(/[\u064B-\u0652\u0670]/g,'')==='بسم'){t=_tk.slice(4).join(' ');html+='<div class="mp-bsm">'+_tk.slice(0,4).join(' ')+'</div>'}}}
-  html+='<span>'+t.replace(/\u0671\u0644\u0644[\u064B-\u0652]*\u0647/g,'<b class="mpal">$&</b>')+'<span class="mp-n">﴿'+ar(a)+'﴾</span></span> ';
+  html+='<span>'+t.replace(/\u0671\u0644\u0644[\u064B-\u0652]*\u0647/g,'<b class="mpal">$&</b>')+'<span class="mp-n">'+ar(a)+'</span></span> ';
  });
  $('#mptxt').innerHTML=html;
  const names=[];v.forEach(x=>{const n=QURAN_DATA[x[0]-1].name.replace('سُورَةُ ','');if(names.indexOf(n)<0)names.push(n)});

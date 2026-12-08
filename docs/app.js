@@ -208,7 +208,9 @@ ${zkChips()}
 /* ---------- quran ---------- */
 function renderQuran(){
  $('#tab-quran').innerHTML=`<h2>المصحف الشريف</h2><div class="date">اختَر السورة لتقرأها صفحات مصحف مدني</div>
+ <div class="qsbox ssb"><input id="ssi" type="search" autocomplete="off" placeholder="ابحث باسم السورة"><button id="ssx" type="button">مسح</button></div>
  <div class="rgrid">`+QURAN.map(s=>`<button class="rcard sura" data-s="${s.n}"><div class="surav">${s.name.replace('سُورَةُ ','')}</div><div class="ty">صفحة ${ar(mpPageOf(s.n,1))} · ${ar(s.a.length)} آية</div></button>`).join('')+`</div>
+ <div id="snores" class="loc hidden">مفيش سورة بالاسم ده. جرّب أول الاسم زي «الكهف».</div>
  <div class="qsbox"><input id="qsi" type="search" placeholder="ابحث في نص القرآن" value="${(QS.q||'').replace(/"/g,'&quot;')}"><button id="qsb">بحث</button></div>
  <button id="bmopen" class="pickb" style="width:100%;background:none">علاماتي</button>
  <button id="khmopen" class="pickb" style="width:100%;background:none;margin-top:8px">خطة الختمة</button>
@@ -217,21 +219,35 @@ function renderQuran(){
  const _mo=$('#mpopen');if(_mo)_mo.onclick=()=>openMushaf();
  $$('#tab-quran .rcard').forEach(b=>b.onclick=()=>openSurahPages(+b.dataset.s));
  $('#qsb').onclick=()=>doSearch();
+ const _ssi=$('#ssi'),_ssx=$('#ssx');
+ if(_ssi)_ssi.oninput=()=>suraFilter(_ssi.value);
+ if(_ssx)_ssx.onclick=()=>{if(_ssi)_ssi.value='';suraFilter('')};
  $('#qsi').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSearch()}};
  $('#bmopen').onclick=()=>openBms();
  const km=$('#khmopen');if(km)km.onclick=()=>openKhatma();
  bmBanner();try{paintBmCount();paintSearch()}catch(e){log('quran extras '+e)}
 }
+function suraFilter(q){
+ const raw=String(q||'').trim(),nq=normAr2(raw).replace(/^سوره\s+/,'').trim();
+ let shown=0;
+ $$('#tab-quran .rcard.sura').forEach(b=>{
+  const nm=normAr2(QURAN[+b.dataset.s-1].name).replace(/^سوره\s+/,'');
+  const hit=!nq||nm.indexOf(nq)>=0||String(b.dataset.s)===raw||ar(+b.dataset.s)===raw;
+  b.style.display=hit?'':'none';if(hit)shown++;
+ });
+ const ne=$('#snores');if(ne)ne.classList.toggle('hidden',!!shown||!nq);
+}
 function openReader(n,goto,nopush){
  const s=QURAN[n-1];let ays=[...s.a];const B='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
  if(n!==1&&n!==9){const tk=ays[0].split(' ');if(tk.length>4&&tk[0].replace(/[\u064B-\u0652\u0670]/g,'')==='بسم')ays[0]=tk.slice(4).join(' ')}
  let el=$('#reader');if(!el){el=document.createElement('div');el.id='reader';el.className='reader';document.body.appendChild(el)}
- el.innerHTML=`<div class="bar"><button id="rc">إغلاق ✕</button><button id="rbms">علاماتي</button><button id="rpg">صفحة</button><button id="rl">🎧 استماع</button></div><div class="sname">سورة ${s.name}</div>${n!==1&&n!==9?`<div class="bsm">${B}</div>`:''}<div class="ays">${ays.map((a,i)=>`<span class="ay" data-i="${i}">${a} <b class="ayn" data-i="${i}">﴿${ar(i+1)}﴾</b></span>`).join(' ')}</div>`;
+ el.innerHTML=`<div class="bar"><button id="rc">إغلاق ✕</button><button id="rbms">علاماتي</button><button id="rpg">صفحة</button><button id="rl">🎧 استماع</button><button id="qfs">حجم</button></div><div class="sname">سورة ${s.name}</div>${n!==1&&n!==9?`<div class="bsm">${B}</div>`:''}<div class="ays">${ays.map((a,i)=>`<span class="ay" data-i="${i}">${a} <b class="ayn" data-i="${i}">﴿${ar(i+1)}﴾</b></span>`).join(' ')}</div>`;
  requestAnimationFrame(()=>el.classList.add('open'));el.scrollTop=0;wireBookmarks(n);if(goto){setTimeout(()=>{const t=el.querySelectorAll('.ay')[goto-1];if(t)el.scrollTop=t.offsetTop-120},60)}
  $('#rc').onclick=()=>{el.classList.remove('open');if(ST[ST.length-1]&&ST[ST.length-1].k==='reader')navBack()};
  $('#rl').onclick=()=>{el.classList.remove('open');playSurah(n)};
  $('#rbms').onclick=()=>{el.classList.remove('open');openBms()};
  $('#rpg').onclick=()=>{el.classList.remove('open');openSurahPages(n)};
+ const _qfb=$('#qfs');if(_qfb)_qfb.onclick=()=>qfsSheet();
  if(!nopush){ST.push({k:'reader',s:n});ensureSentinel()}
 }
 
@@ -657,7 +673,7 @@ async function loadDlCount(){
 
 /* ---------- in-app update ---------- */
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
-const APP_CODE=32,APP_NAME='3.20';
+const APP_CODE=33,APP_NAME='3.21';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
 function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
