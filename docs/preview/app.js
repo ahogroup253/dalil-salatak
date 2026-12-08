@@ -286,7 +286,8 @@ function sleepSet(min){
  try{localStorage[SLEEP_KEY]=String(Date.now()+ms)}catch(e){}
  try{if(IS_NATIVE&&NB.sleepTimer)NB.sleepTimer(ms)}catch(e){log('sleep native '+e)}
  if(lv==='player'){try{renderPlayerView()}catch(e){}}
- try{updMsg('هيتوقف التشغيل بعد '+sleepTxt())}catch(e){}
+ const w=min<60?(ar(min)+' دقيقة'):(min===60?'ساعة':'ساعتين');
+ try{updMsg('هيتوقف التشغيل بعد '+w)}catch(e){}
 }
 function sleepClear(){
  try{delete localStorage[SLEEP_KEY]}catch(e){}
