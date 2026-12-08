@@ -262,6 +262,7 @@ function renderPlayerView(){
   <div class="pltime"><span id="ct"></span><span id="dt"></span><span id="rt"></span></div>
   <div class="plstat" id="plstat">بيت حمّل السورة…</div>
   <div class="plc"><button id="pv">⏮</button><button class="pp" id="pp">${audio.paused?'▶':'⏸'}</button><button id="nx">⏭</button></div>
+  <button class="plslp" id="slpb" data-on="${sleepUntilMs()?'1':'0'}">${sleepUntilMs()?'مؤقت الإيقاف · '+sleepTxt():'مؤقت الإيقاف'}</button>
   <div class="plh">✕ يلغي السورة ويرجعك تختار سورة تانية</div></div>
   <div class="plinks"><button id="plfb">تابعنا على فيسبوك</button><button id="plsh">انشر التطبيق لوجه الله</button></div></div>`;
  $('#plx').onclick=()=>{stopAudio();goBackView()};
@@ -270,9 +271,62 @@ function renderPlayerView(){
  $('#pp').onclick=()=>{if(audio.paused){audio.play().catch(()=>{});$('#pp').textContent='⏸'}else{audio.pause();$('#pp').textContent='▶'}};
  const step=d=>{let m=cur.s+d;while(m>=1&&m<=114&&!r.surahs.includes(m))m+=d;if(m>=1&&m<=114)playSurah(m)};
  $('#pv').onclick=()=>step(-1);$('#nx').onclick=()=>step(1);
+ $('#slpb').onclick=()=>sleepSheet();
  $('#sk').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000};
  updateTimes();
 }
+
+/* ---------- مؤقت إيقاف التشغيل ---------- */
+const SLEEP_KEY='sleepUntil';
+function sleepUntilMs(){try{return +(localStorage[SLEEP_KEY]||0)}catch(e){return 0}}
+function sleepLeft(){const u=sleepUntilMs();return u?Math.max(0,Math.round((u-Date.now())/1000)):0}
+function sleepTxt(){const s=sleepLeft();const m=Math.floor(s/60),ss=s%60;return ar(m)+':'+(ss<10?'٠':'')+ar(ss)}
+function sleepSet(min){
+ const ms=Math.round(min*60000);
+ try{localStorage[SLEEP_KEY]=String(Date.now()+ms)}catch(e){}
+ try{if(IS_NATIVE&&NB.sleepTimer)NB.sleepTimer(ms)}catch(e){log('sleep native '+e)}
+ if(lv==='player'){try{renderPlayerView()}catch(e){}}
+ try{updMsg('هيتوقف التشغيل بعد '+sleepTxt())}catch(e){}
+}
+function sleepClear(){
+ try{delete localStorage[SLEEP_KEY]}catch(e){}
+ try{if(IS_NATIVE&&NB.sleepTimer)NB.sleepTimer(0)}catch(e){}
+ const b=$('#slpb');if(b){b.dataset.on='0';b.textContent='مؤقت الإيقاف'}
+}
+function sleepFire(){
+ if(!sleepUntilMs())return;
+ sleepClear();
+ try{stopAudio()}catch(e){}
+ try{updMsg('تم إيقاف التشغيل — المؤقت خلص')}catch(e){}
+ try{if(lv==='player')renderPlayerView()}catch(e){}
+}
+window.__sleepFire=sleepFire;
+function sleepTick(){
+ if(!sleepUntilMs()){const b=$('#slpb');if(b&&b.dataset.on==='1'){b.dataset.on='0';b.textContent='مؤقت الإيقاف'}return}
+ if(sleepLeft()<=0){sleepFire();return}
+ const b=$('#slpb');
+ if(b){b.dataset.on='1';b.textContent='مؤقت الإيقاف · '+sleepTxt()}
+}
+setInterval(sleepTick,1000);
+function sleepSheet(){
+ let o=$('#slpsheet');
+ if(o){o.remove();return}
+ const opts=[['٥ دقايق',5],['١٠ دقايق',10],['١٥ دقيقة',15],['٣٠ دقيقة',30],['ساعة',60],['ساعتين',120]];
+ o=document.createElement('div');o.id='slpsheet';
+ o.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(3,8,20,.72);display:flex;align-items:flex-end';
+ o.innerHTML=`<div style="width:100%;background:linear-gradient(180deg,#12274f,#0b1730);border-top:1px solid rgba(212,175,55,.4);border-radius:20px 20px 0 0;padding:16px 16px 24px">
+  <div style="font:700 20px Amiri;color:var(--gold2)">مؤقت الإيقاف</div>
+  <div style="font:12.5px Cairo;color:var(--mut);margin:4px 0 14px">هيتوقف التشغيل لوحده لما الوقت يخلص</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${opts.map(x=>`<button class="slpo" data-m="${x[1]}" style="padding:14px;border-radius:14px;border:1px solid rgba(212,175,55,.3);background:rgba(15,33,71,.9);color:var(--txt);font:600 15px Cairo">${x[0]}</button>`).join('')}</div>
+  <button id="slpc" style="margin-top:12px;width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:var(--mut);font:600 15px Cairo">إلغاء المؤقت</button>
+  <button id="slpx" style="margin-top:6px;width:100%;padding:10px;border:0;background:none;color:var(--mut);font:600 14px Cairo">إغلاق</button>
+ </div>`;
+ document.body.appendChild(o);
+ o.querySelectorAll('.slpo').forEach(b=>b.onclick=()=>{sleepSet(+b.dataset.m);o.remove()});
+ $('#slpc').onclick=()=>{sleepClear();o.remove();if(lv==='player')renderPlayerView();try{updMsg('اتلغى مؤقت الإيقاف')}catch(e){}};
+ $('#slpx').onclick=()=>o.remove();
+}
+
 function fmtT(t){if(!t||!isFinite(t))return '٠:٠٠';const m=Math.floor(t/60),s=Math.floor(t%60);return ar(m)+':'+(s<10?'٠':'')+ar(s)}
 function mediaInfo(){try{const r=RECS[cur.r],s=QURAN[cur.s-1];return JSON.stringify({title:'سورة '+(s?s.name:''),artist:r?(r.name+((audio.dataset&&audio.dataset.local==='1')?' · من الجهاز':'')):'',art:(r&&r.img)||'',playing:!audio.paused})}catch(e){return '{}'}}
 function mediaPush(start){try{if(!IS_NATIVE)return;if(start&&NB.mediaStart)NB.mediaStart(mediaInfo());else if(NB.mediaUpdate)NB.mediaUpdate(mediaInfo())}catch(e){log('media '+e)}}
@@ -298,7 +352,7 @@ function playSurah(n,ri=cur.r){
  if(lv!=='player'){lv='player';if(ST[ST.length-1]&&ST[ST.length-1].k==='reader'){ST=[{k:'tab',t:'listen'}]}ST.push({k:'player',r:cur.r,s:n});ensureSentinel()}else{ST[ST.length-1]={k:'player',r:cur.r,s:n}}
  renderListen();
 }
-function stopAudio(){try{audio.pause();audio.currentTime=0;audio.removeAttribute('src');audio.load()}catch(e){}try{mediaStop()}catch(e){}try{paintMini()}catch(e){}}
+function stopAudio(){try{audio.pause();audio.currentTime=0;audio.removeAttribute('src');audio.load()}catch(e){}try{mediaStop()}catch(e){}try{sleepClear()}catch(e){}try{paintMini()}catch(e){}}
 function goBackView(){navBack()}
 
 function updateTimes(){
@@ -649,7 +703,7 @@ function navBack(){
  return true;
 }
 window.addEventListener('popstate',function(){sentinelUp=false;navBack()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{adhanDuaCheck()}catch(e){log('adua '+e)}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{if(sleepUntilMs()&&sleepLeft()<=0)sleepFire()}catch(e){};try{adhanDuaCheck()}catch(e){log('adua '+e)}}});
 window.addEventListener('focus',()=>{try{adhanDuaCheck()}catch(e){}});
 window.__dalilBackRoot=function(){try{navBack();return 'handled'}catch(e){return 'none'}};
 window.__openTab=function(t){try{goTab(t);return 'ok'}catch(e){return 'none'}};
