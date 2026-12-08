@@ -711,7 +711,7 @@ function showUpdate(j,cur){
 
 /* ---------- tabs & start ---------- */
 function goTabRaw(n){const nb=SUB[n]?'more':n;$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));$$('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));
- if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='img')safe('img',renderImgLib);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
+ if(n==='hadith'&&!H.opened){H.opened=1;renderHadith()}if(n==='live')renderLive();if(n==='qibla')safe('qibla',renderQibla);if(n==='tasbih')safe('tasbih',renderTasbih);if(n==='cal')safe('cal',renderCal);if(n==='mtime')safe('mtime',renderMonthTimes);if(n==='lib')safe('lib',renderLibrary);if(n==='img')safe('img',renderImgLib);if(n==='adv')safe('adv',renderAdvice);if(n==='names')safe('names',renderNames);if(n==='quran')bmBanner();
  if(pvIdx&&n!=='set'){try{NB&&NB.stopPreview()}catch(e){}pvIdx=0;safe('set',renderSet)}}
 /* ---------- navigation stack: one in-memory stack, one history sentinel ---------- */
 let ST=[{k:'tab',t:'prayer'}],sentinelUp=false,lastRootBack=0;
