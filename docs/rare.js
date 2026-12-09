@@ -35,7 +35,7 @@ function rareMarks(){
   else{b.textContent='⬇';b.dataset.st=''}});
 }
 function rareMediaInfo(){const s=RARE_DATA[RARE.cur],t=s&&s.tr[RARE.i];
- return JSON.stringify({title:t?t.t:'',artist:(s?s.n:'')+(t&&t.k?' · '+t.k:''),art:'',playing:!!(RARE.a&&!RARE.a.paused)})}
+ return JSON.stringify({title:t?t.t:'',artist:(s?s.n:'')+(t&&t.k?' · '+t.k:''),art:'',playing:!!(RARE.a&&!RARE.a.paused),sub:(typeof mediaSub==='function'?mediaSub():'')})}
 function rareMediaPush(start){try{if(!IS_NATIVE||!NB)return;
  if(start){if(NB.mediaStart){NB.mediaStart(rareMediaInfo());RARE.mediaOn=true}}
  else if(RARE.mediaOn&&NB.mediaUpdate){NB.mediaUpdate(rareMediaInfo())}}catch(e){}}

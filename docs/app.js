@@ -308,23 +308,37 @@ const SLEEP_KEY='sleepUntil';
 function sleepUntilMs(){try{return +(localStorage[SLEEP_KEY]||0)}catch(e){return 0}}
 function sleepLeft(){const u=sleepUntilMs();return u?Math.max(0,Math.round((u-Date.now())/1000)):0}
 function sleepTxt(){const s=sleepLeft();const m=Math.floor(s/60),ss=s%60;return ar(m)+':'+(ss<10?'٠':'')+ar(ss)}
+function mediaSub(){try{return sleepUntilMs()?('مؤقت الإيقاف · '+sleepTxt()):''}catch(e){return ''}}
+let __subMin=null;
+function mediaSubTick(){
+ try{
+  const m=sleepUntilMs()?Math.floor(sleepLeft()/60):-1;
+  if(m===__subMin)return;__subMin=m;
+  if(typeof LIVE!=='undefined'&&LIVE&&LIVE.on)liveMediaPush(false);
+  else if(typeof RARE!=='undefined'&&RARE&&RARE.mediaOn)rareMediaPush(false);
+  else if(typeof audio!=='undefined'&&audio&&!audio.paused)mediaPush(false);
+ }catch(e){}
+}
 function sleepSet(min){
  const ms=Math.round(min*60000);
  try{localStorage[SLEEP_KEY]=String(Date.now()+ms)}catch(e){}
  try{if(IS_NATIVE&&NB.sleepTimer)NB.sleepTimer(ms)}catch(e){log('sleep native '+e)}
  if(lv==='player'){try{renderPlayerView()}catch(e){}}
  const w=min<60?(ar(min)+' دقيقة'):(min===60?'ساعة':'ساعتين');
+ __subMin=null;mediaSubTick();
  try{updMsg('هيتوقف التشغيل بعد '+w)}catch(e){}
 }
 function sleepClear(){
  try{delete localStorage[SLEEP_KEY]}catch(e){}
  try{if(IS_NATIVE&&NB.sleepTimer)NB.sleepTimer(0)}catch(e){}
+ __subMin=null;
  const b=$('#slpb');if(b){b.dataset.on='0';b.textContent='مؤقت الإيقاف'}
 }
 function sleepFire(){
  if(!sleepUntilMs())return;
  sleepClear();
  try{if(typeof RARE!=='undefined'&&RARE.a&&!RARE.a.paused){RARE.a.pause();RARE.err='تم إيقاف التشغيل — المؤقت خلص';rarePaint()}}catch(e){}
+ try{if(typeof LIVE!=='undefined'&&LIVE.a&&!LIVE.a.paused){LIVE.a.pause();livePaint()}}catch(e){}
  try{stopAudio()}catch(e){}
  try{updMsg('تم إيقاف التشغيل — المؤقت خلص')}catch(e){}
  try{if(lv==='player')renderPlayerView()}catch(e){}
@@ -332,6 +346,8 @@ function sleepFire(){
 window.__sleepFire=sleepFire;
 function sleepTick(){
  try{if(typeof rareSleepPaint==='function')rareSleepPaint()}catch(e){}
+ try{if(typeof livePaint==='function')livePaint()}catch(e){}
+ try{mediaSubTick()}catch(e){}
  if(!sleepUntilMs()){const b=$('#slpb');if(b&&b.dataset.on==='1'){b.dataset.on='0';b.textContent='مؤقت الإيقاف'}return}
  if(sleepLeft()<=0){sleepFire();return}
  const b=$('#slpb');
@@ -412,7 +428,7 @@ function sleepSheet(){
 }
 
 function fmtT(t){if(!t||!isFinite(t))return '٠:٠٠';const m=Math.floor(t/60),s=Math.floor(t%60);return ar(m)+':'+(s<10?'٠':'')+ar(s)}
-function mediaInfo(){try{const r=RECS[cur.r],s=QURAN[cur.s-1];return JSON.stringify({title:'سورة '+(s?s.name:''),artist:r?(r.name+((audio.dataset&&audio.dataset.local==='1')?' · من الجهاز':'')):'',art:(r&&r.img)||'',playing:!audio.paused})}catch(e){return '{}'}}
+function mediaInfo(){try{const r=RECS[cur.r],s=QURAN[cur.s-1];return JSON.stringify({title:'سورة '+(s?s.name:''),artist:r?(r.name+((audio.dataset&&audio.dataset.local==='1')?' · من الجهاز':'')):'',art:(r&&r.img)||'',playing:!audio.paused,sub:mediaSub()})}catch(e){return '{}'}}
 function mediaPush(start){try{if(!IS_NATIVE)return;if(start&&NB.mediaStart)NB.mediaStart(mediaInfo());else if(NB.mediaUpdate)NB.mediaUpdate(mediaInfo())}catch(e){log('media '+e)}}
 function mediaStop(){try{if(IS_NATIVE&&NB.mediaStop)NB.mediaStop()}catch(e){log('media stop '+e)}}
 window.__mediaCmd=function(c){
@@ -658,7 +674,7 @@ function liveAud(){
 }
 function liveMediaPush(start){
  try{if(!IS_NATIVE||!NB)return;
-  const j=JSON.stringify({title:'إذاعة القرآن الكريم',artist:'',art:'',playing:!!(LIVE.a&&!LIVE.a.paused)});
+  const j=JSON.stringify({title:'إذاعة القرآن الكريم',artist:'',art:'',playing:!!(LIVE.a&&!LIVE.a.paused),sub:mediaSub()});
   if(start){if(NB.mediaStart){NB.mediaStart(j);LIVE.on=true}}
   else if(LIVE.on&&NB.mediaUpdate){NB.mediaUpdate(j)}}catch(e){}
 }
@@ -681,6 +697,7 @@ function livePaint(){
  const on=!!(LIVE.a&&!LIVE.a.paused);
  b.textContent=on?'⏸':'▶';
  s.textContent=LIVE.err?LIVE.err:(on?'شغالة دلوقتي':(LIVE.busy?'بيحمل…':'متوقفة'));
+ const sl=$('#rdslp');if(sl){const t=sleepUntilMs();sl.dataset.on=t?'1':'0';sl.textContent=t?'مؤقت الإيقاف · '+sleepTxt():'مؤقت الإيقاف'}
 }
 function renderLive(){
  const el=$('#tab-live');
@@ -688,8 +705,10 @@ function renderLive(){
  <div class="abcard" style="margin-top:14px;padding:26px 18px">
   <button id="rdbtn" style="width:92px;height:92px;border-radius:50%;border:2px solid var(--gold);background:rgba(212,175,55,.14);color:var(--gold2);font:700 30px Cairo;cursor:pointer">▶</button>
   <div id="rdst" class="date" style="margin-top:14px;min-height:20px">متوقفة</div>
+  <button class="plslp" id="rdslp" data-on="0" style="margin-top:16px">مؤقت الإيقاف</button>
  </div>`;
  $('#rdbtn').onclick=()=>{const on=LIVE.a&&!LIVE.a.paused;if(on){try{LIVE.a.pause()}catch(e){}}else livePlay();livePaint()};
+ $('#rdslp').onclick=()=>sleepSheet();
  livePaint();
 }
 const SHARE_URL='https://github.com/ahogroup253/dalil-salatak/releases/latest';
@@ -724,7 +743,7 @@ async function loadDlCount(){
 
 /* ---------- in-app update ---------- */
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
-const APP_CODE=39,APP_NAME='3.27';
+const APP_CODE=41,APP_NAME='3.29';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
 function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
