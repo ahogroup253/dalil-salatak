@@ -46,6 +46,7 @@ function rareSkip(d){const s=RARE_DATA[RARE.cur];if(!s)return;const i=RARE.i+d;i
 function rarePlay(si,i){
  const s=RARE_DATA[si],t=s&&s.tr[i];if(!t)return;
  try{if(typeof audio!=='undefined'&&audio&&!audio.paused)audio.pause()}catch(e){}
+ try{if(typeof LIVE!=='undefined'&&LIVE.a&&!LIVE.a.paused){LIVE.a.pause();LIVE.on=false}}catch(e){}
  const a=rareAud();const same=(RARE.cur===si);RARE.cur=si;RARE.i=i;RARE.open=si;RARE.err='';
  if(navigator.onLine===false&&!rareHas(si,i)){a.pause();RARE.err='مفيش نت دلوقتي. التسجيلات النادرة بتشتغل بالنت بس.';rarePaint();return}
  const lo=rareHas(si,i)?rareLocal(si,i):'';a.dataset.local=lo?'1':'';a.src=lo||rareUrl(s,t);a.load();const p=a.play();if(p&&p.catch)p.catch(()=>{});rareMediaPush(true);

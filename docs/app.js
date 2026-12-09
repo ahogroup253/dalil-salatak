@@ -423,6 +423,12 @@ window.__mediaCmd=function(c){
    if(c==='stop'){try{rareStopAll();if(RARE.open>=0)renderRare()}catch(e){}return 'ok'}
    if(c==='next'||c==='prev'){try{rareSkip(c==='next'?1:-1)}catch(e){}return 'ok'}
   }
+  if(typeof LIVE!=='undefined'&&LIVE&&LIVE.on&&LIVE.a){
+   if(c==='play'){livePlay();return 'ok'}
+   if(c==='pause'){LIVE.a.pause();return 'ok'}
+   if(c==='stop'){liveStop();return 'ok'}
+   if(c==='next'||c==='prev'){return 'ok'}
+  }
   if(c==='play'){audio.play().catch(()=>{});try{if(lv==='player')renderPlayerView()}catch(e){}}
   else if(c==='pause'){audio.pause();try{if(lv==='player')renderPlayerView()}catch(e){}}
   else if(c==='stop'){stopAudio()}
@@ -433,6 +439,7 @@ window.__mediaCmd=function(c){
 function playSurah(n,ri=cur.r){
  cur={r:ri,s:n};const r=RECS[ri];if(!r.surahs.includes(n))return;
  try{if(typeof RARE!=='undefined'&&RARE.a&&!RARE.a.paused){RARE.a.pause();RARE.mediaOn=false}}catch(e){}
+ try{if(typeof LIVE!=='undefined'&&LIVE.a&&!LIVE.a.paused){LIVE.a.pause();LIVE.on=false}}catch(e){}
  const _st=$('#plstat');if(_st){delete _st.dataset.err}
  try{dlRefresh()}catch(e){}
  const _loc=dlLocalUrl(ri,n);
@@ -636,19 +643,54 @@ async function renderHadith(){
  $('#hbk').onchange=e=>{H.book=+e.target.value;H.page=1;renderHadith()};
  const p=$('#hp'),n=$('#hn');if(p)p.onclick=()=>{H.page--;renderHadith();el.scrollTo(0,0)};if(n)n.onclick=()=>{H.page++;renderHadith();el.scrollTo(0,0)};
 }
-/* ---------- live Makkah ---------- */
-const LIVE_CH='UCos52azQNBgW63_9uDJoPDA',LIVE_ID='-N6UZ288RaY';
-const LIVE_SRC=['https://www.youtube.com/embed/'+LIVE_ID+'?autoplay=0&playsinline=1&rel=0','https://www.youtube-nocookie.com/embed/'+LIVE_ID+'?playsinline=1&rel=0','https://www.youtube.com/embed/live_stream?channel='+LIVE_CH+'&playsinline=1&rel=0'];
-let liveOn=false,liveI=0;
+/* ---------- إذاعة القرآن الكريم ---------- */
+const LIVE_URL='http://stream.radiojar.com/8s5u5tpdtwzuv';
+const LIVE={a:null,on:false,err:'',busy:false};
+function liveAud(){
+ if(!LIVE.a){
+  const a=new Audio();a.preload='none';LIVE.a=a;
+  a.addEventListener('playing',()=>{LIVE.err='';LIVE.busy=false;liveMediaPush(false);livePaint()});
+  a.addEventListener('pause',()=>{liveMediaPush(false);livePaint()});
+  a.addEventListener('waiting',()=>{LIVE.busy=true;livePaint()});
+  a.addEventListener('error',()=>{LIVE.busy=false;LIVE.err='الإذاعة مش شغالة دلوقتي. جرّب تاني بعد شوية.';LIVE.on=false;livePaint()});
+ }
+ return LIVE.a;
+}
+function liveMediaPush(start){
+ try{if(!IS_NATIVE||!NB)return;
+  const j=JSON.stringify({title:'إذاعة القرآن الكريم',artist:'',art:'',playing:!!(LIVE.a&&!LIVE.a.paused)});
+  if(start){if(NB.mediaStart){NB.mediaStart(j);LIVE.on=true}}
+  else if(LIVE.on&&NB.mediaUpdate){NB.mediaUpdate(j)}}catch(e){}
+}
+function livePlay(){
+ const a=liveAud();
+ try{if(typeof RARE!=='undefined'&&RARE.a&&!RARE.a.paused){RARE.a.pause();RARE.mediaOn=false}}catch(e){}
+ try{if(typeof audio!=='undefined'&&audio&&!audio.paused)audio.pause()}catch(e){}
+ LIVE.err='';LIVE.busy=true;
+ try{if(!a.src||a.src.indexOf('radiojar')<0){a.src=LIVE_URL;a.load()}}catch(e){}
+ const p=a.play();if(p&&p.catch)p.catch(()=>{});
+ liveMediaPush(true);livePaint();
+}
+function liveStop(){
+ try{const a=LIVE.a;if(a){a.pause();a.removeAttribute('src');a.load()}}catch(e){}
+ try{if(IS_NATIVE&&NB&&NB.mediaStop)NB.mediaStop()}catch(e){}
+ LIVE.on=false;LIVE.err='';LIVE.busy=false;livePaint();
+}
+function livePaint(){
+ const b=$('#rdbtn'),s=$('#rdst');if(!b||!s)return;
+ const on=!!(LIVE.a&&!LIVE.a.paused);
+ b.textContent=on?'⏸':'▶';
+ s.textContent=LIVE.err?LIVE.err:(on?'شغالة دلوقتي':(LIVE.busy?'بيحمل…':'متوقفة'));
+}
 function renderLive(){
- if(liveOn)return;liveOn=true;
- $('#tab-live').innerHTML=`<h2>الحرم المكي مباشر</h2><div class="date">البث الرسمي لقناة القرآن الكريم السعودية</div>
- <div class="vid"><iframe id="lfr" src="${LIVE_SRC[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
- <button class="pickb" id="lalt" style="width:100%;background:none;margin-top:10px">لو الفيديو مش بيشتغل: جرّب مشغّل تاني</button>
- <button class="pickb" id="lyt" style="width:100%;background:none;margin-top:10px">افتح البث في يوتيوب</button>
- <div class="loc" style="line-height:1.9;margin-top:14px">البث بيتعرض من يوتيوب مباشرة. التطبيق مابيعيدش بث ولا بيحفظ حاجة. لو البث مش شغال دلوقتي افتحه في يوتيوب.</div>`;
- $('#lalt').onclick=()=>{liveI=(liveI+1)%LIVE_SRC.length;$('#lfr').src=LIVE_SRC[liveI]};
- $('#lyt').onclick=()=>{const u='https://www.youtube.com/watch?v='+LIVE_ID;try{if(IS_NATIVE)NB.openUrl(u);else window.open(u)}catch(e){log('open '+e)}};
+ const el=$('#tab-live');
+ el.innerHTML=`<h2>إذاعة القرآن الكريم</h2>
+ <div class="abcard" style="margin-top:14px;padding:26px 18px">
+  <button id="rdbtn" style="width:92px;height:92px;border-radius:50%;border:2px solid var(--gold);background:rgba(212,175,55,.14);color:var(--gold2);font:700 30px Cairo;cursor:pointer">▶</button>
+  <div id="rdst" class="date" style="margin-top:14px;min-height:20px">متوقفة</div>
+ </div>`;
+ $('#rdbtn').onclick=()=>{const on=LIVE.a&&!LIVE.a.paused;if(on){try{LIVE.a.pause()}catch(e){}}else livePlay();livePaint()};
+ livePaint();
 }
 const SHARE_URL='https://github.com/ahogroup253/dalil-salatak/releases/latest';
 function shareApp(){const t='دليل صلاتك: مواقيت الصلاة والأذان والأذكار والقرآن الكريم والأحاديث الصحيحة. حمّله من هنا: '+SHARE_URL;
