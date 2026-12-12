@@ -174,7 +174,7 @@ function renderCal(){
  up.sort((a,b)=>a.i-b.i);
  $('#tab-cal').innerHTML=backBtn('التقويم الهجري')+`<div class="calh"><button id="cp">›</button><div><b>${HM.format(base)} ${ar(mh.year)} هـ</b><small>${new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(base)}</small></div><button id="cn">‹</button></div>
  <div class="cgrid">${W.map(w=>`<span class="cw">${w}</span>`).join('')}${cells.join('')}</div>
- <h3 class="sec">المناسبات القادمة</h3>${up.map(({e,d,i})=>`<div class="row"><span class="n">${e.a}<small dir="ltr">${e.e}</small></span><span class="t">${i===0?'اليوم':ar(i)+' يوم'}<small>${new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long'}).format(d)}</small></span></div>`).join('')}
+ <h3 class="sec">المناسبات القادمة</h3>${up.map(({e,d,i})=>`<div class="row"><span class="n">${e.a}</span><span class="t">${i===0?'اليوم':ar(i)+' يوم'}<small>${new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long'}).format(d)}</small></span></div>`).join('')}
  <div class="loc" style="line-height:1.9;margin-top:12px">التاريخ الهجري بحساب أم القرى وممكن يختلف يوم عن رؤية الهلال في بلدك.</div>`;
  wireBack('tab-cal');$('#cn').onclick=()=>{calOff++;renderCal()};$('#cp').onclick=()=>{calOff--;renderCal()};
 }

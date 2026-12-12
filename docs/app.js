@@ -94,7 +94,7 @@ function renderPrayer(){
  <div class="hero arch" style="margin-top:14px"><div class="archstars"><span>✦</span><span>✦</span><span>✦</span></div><div class="lbl">الصلاة القادمة</div><div class="nm">${nx.n}</div><div class="cd" id="cd">--:--:--</div><div class="tm">${fmt(nx.d)}</div></div>
   <div class="phpills"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M18 16H6l1.6-2.4V10a4.4 4.4 0 018.8 0v3.6z"/><path d="M10 19h4"/></svg> الأذان يفتح الشاشة لوحده</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> تنبيه قبلها 15 د</span></div>
  <div class="ppcards">${chips}</div>
- <div class="pcap" id="hpmtime">الشروق ${fmt(t.sunrise)} · الطريقة: ${methodName()}</div>
+ <div class="pcap" id="hpmtime">الشروق ${fmt(t.sunrise)} · الطريقة: ${methodName()}<span id="phc"></span></div>
  ${imgHomeHTML()}
  <div class="pduo">
   <div class="pmini" id="hometas"><div class="mt">المسبحة</div><div class="big">${tbz}</div><div class="cir">${tn}</div><div class="sub">الهدف ${tt} مرة · عدّادك</div><div class="go">اضغط تفتح المسبحة</div></div>
@@ -102,8 +102,8 @@ function renderPrayer(){
  </div>
  <div class="pcardr"><div class="mt">القراء</div><div class="pfaces">${faces}</div><button class="pmorel" id="homerec">كل القراء</button></div>
  ${khtml}
- <span id="phc" style="display:none"></span>`;
- paintUpdBar();tick();paintDl(+localStorage.dlN||0);paintPhones();try{khBindCard()}catch(e){log("kh card "+e)}
+`;
+ paintUpdBar();tick();paintDl(+localStorage.dlN||0);loadPhones();try{khBindCard()}catch(e){log("kh card "+e)}
  imgWireHome();
  const hp=$('#hdpill');if(hp)hp.onclick=()=>goTab('set');
  const ht=$('#hometas');if(ht)ht.onclick=()=>goTab('tasbih');
@@ -189,7 +189,7 @@ function zkText(z){
 const DUA_MODES={after:'بعد الصلاة',daily:'أدعية يومية',selected:'أدعية مختارة'};
 function renderDuas(){
  const L=(window.DUAS&&window.DUAS[zkMode])||[];
- $('#tab-azkar').innerHTML=`<h2>الأذكار</h2><div class="date">حصّن يومك</div>${zkChips()}`+L.map(z=>`<div class="zk"><div class="tx">${esc(z.a)}</div><div class="dm" dir="ltr">${esc(z.t)}${z.n?' · '+esc(z.n):''}</div><div class="ft"><span class="src" dir="ltr">${z.s?esc(z.s):'المصدر: غير مذكور في مجموعة البيانات'}</span></div></div>`).join('')+`<div class="loc" style="line-height:1.9;margin-top:14px">المصدر: مشروع Dua & Dhikr (fitrahive) · ترخيص MIT · github.com/fitrahive/dua-dhikr · النصوص والمصادر كما هي من المصدر من غير تعديل مننا.</div>`;
+ $('#tab-azkar').innerHTML=`<h2>الأذكار</h2><div class="date">حصّن يومك</div>${zkChips()}`+L.map(z=>`<div class="zk"><div class="tx">${esc(z.a)}</div><div class="dm">${esc(z.t)}${z.n?' · '+esc(z.n):''}</div><div class="ft"><span class="src">${z.s?esc(z.s):'المصدر: غير مذكور في مجموعة البيانات'}</span></div></div>`).join('')+`<div class="loc" style="line-height:1.9;margin-top:14px">المصدر: مشروع Dua & Dhikr (fitrahive) · ترخيص MIT · github.com/fitrahive/dua-dhikr · النصوص والمصادر كما هي من المصدر من غير تعديل مننا.</div>`;
  $$('#tab-azkar .chip').forEach(b=>b.onclick=()=>{zkMode=b.dataset.m;renderAzkar()});
 }
 function zkChips(){const m=[['morning','أذكار الصباح'],['evening','أذكار المساء'],['after',DUA_MODES.after],['daily',DUA_MODES.daily],['selected',DUA_MODES.selected]];return '<div class="chips">'+m.map(([k,n])=>`<button class="chip ${zkMode===k?'on':''}" data-m="${k}">${n}</button>`).join('')+'</div>'}
@@ -719,14 +719,31 @@ function shareApp(){const t='دليل صلاتك: مواقيت الصلاة وا
 /* ---------- download counter (public GitHub release counts) ---------- */
 const DL_URL='https://api.github.com/repos/ahogroup253/dalil-salatak/releases';
 function paintDl(n){/* سطر التحميلات اتشال في 3.14 — بنعرض عدد التليفونات بس */}
-const PHONES_BASE=94; /* خط أساس ثابت: عدد التحميلات الحقيقي على GitHub وقت إصدار 3.14. كل تثبيت جديد بيزيد واحد فوقه. */
-function paintPhones(){
+const PHONES_URL='https://dalil-counter.ahogroup253.workers.dev/count';
+function paintPhones(n){
  try{
   const el=$('#phc');if(!el)return;
-  if(!IS_NATIVE||!NB.phonesCount)return;
-  const n=+NB.phonesCount()||0;
-  el.textContent=' · التليفونات: '+ar(PHONES_BASE+n);
+  el.textContent=(+n>0)?(' · التليفونات:\u00A0'+ar(+n)):'';
  }catch(e){}
+}
+/* بيقرا الرقم الحي من نفس العدّاد اللي التطبيق بيبعتله، وبيحفظه 6 ساعات.
+   لو النت وقع بيرجع لآخر رقم شافه الجهاز وقت التثبيت. */
+async function loadPhones(){
+ const c=+localStorage.phN||0,at=+(localStorage.phAt||0);
+ if(c>0)paintPhones(c);
+ if(c>0&&Date.now()-at<21600000)return;
+ try{
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const tid=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},8000):0;
+  const r=await fetch(PHONES_URL,{cache:'no-store',signal:ctl?ctl.signal:undefined});
+  if(tid)clearTimeout(tid);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();const n=+((j&&j.value)||0);
+  if(n>0){localStorage.phN=String(n);localStorage.phAt=String(Date.now());paintPhones(n)}
+ }catch(e){
+  log('phones '+e);
+  try{if(!(+localStorage.phN>0)&&IS_NATIVE&&NB.phonesCount){const n=+NB.phonesCount()||0;if(n>0)paintPhones(n)}}catch(e2){}
+ }
 }
 async function loadDlCount(){
  const n0=+localStorage.dlN||0,at=+(localStorage.dlAt||0);
@@ -743,7 +760,7 @@ async function loadDlCount(){
 
 /* ---------- in-app update ---------- */
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
-const APP_CODE=41,APP_NAME='3.29';
+const APP_CODE=42,APP_NAME='3.30';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
 function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}

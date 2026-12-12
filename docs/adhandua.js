@@ -2,13 +2,13 @@
 function aduaOn(){return localStorage.adua!=='0'}
 function aduaSet(v){localStorage.adua=v?'1':'0'}
 function aduaData(){
- try{const L=(window.DUAS&&DUAS.daily)||[];for(const x of L){if(x&&x.t==='Prayer After the Adhan')return x}}catch(e){}
+ try{const L=(window.DUAS&&DUAS.daily)||[];for(const x of L){if(x&&x.t==='دعاء بعد الأذان')return x}}catch(e){}
  return null;
 }
 function aduaKey(n){return 'aduad_'+n+'_'+new Date().toDateString()}
 function aduaDismissed(n){try{return localStorage[aduaKey(n)]==='1'}catch(e){return false}}
 function aduaDismiss(n){try{localStorage[aduaKey(n)]='1'}catch(e){}}
-const ADUA_SRC={"Narrated by Abu Dawud (529), at-Tirmidhi (211), an-Nasa'i (2:26), Ibn Majah (722)":"رواه أبو داود (529)، والترمذي (211)، والنسائي (2:26)، وابن ماجه (722)"};
+const ADUA_SRC={"رواه أبو داود (٥٢٩) والترمذي (٢١١) والنسائي (٢: ٢٦) وابن ماجه (٧٢٢)":"رواه أبو داود (٥٢٩) والترمذي (٢١١) والنسائي (٢: ٢٦) وابن ماجه (٧٢٢)"};
 function aduaSrcText(s){try{return ADUA_SRC[s]||s}catch(e){return s}}
 let aduaAudio=null;
 function aduaStopAudio(){try{if(aduaAudio){aduaAudio.pause();aduaAudio=null}}catch(e){}}
