@@ -213,5 +213,5 @@ function renderAbout(){
  wireBack('tab-about');
  const fb=$('#abfb');if(fb)fb.onclick=()=>openFB();
  const dl=$('#abdl');
- if(dl)dl.onclick=()=>{const u='https://github.com/ahogroup253/dalil-salatak/releases/latest';try{if(IS_NATIVE)NB.openUrl(u);else window.open(u,'_blank')}catch(e){log('about dl '+e)}};
+ if(dl)dl.onclick=()=>{const u='https://ahogroup253.github.io/dalil-salatak/install/';try{if(IS_NATIVE)NB.openUrl(u);else window.open(u,'_blank')}catch(e){log('about dl '+e)}};
 }
