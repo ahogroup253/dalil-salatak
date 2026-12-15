@@ -97,7 +97,7 @@ function renderPrayer(){
  <div class="pcap" id="hpmtime">الشروق ${fmt(t.sunrise)} · الطريقة: ${methodName()}<span id="phc"></span></div>
  ${imgHomeHTML()}
  <div class="pduo">
-  <div class="pmini" id="hometas"><div class="mt">المسبحة</div><div class="big">${tbz}</div><div class="cir">${tn}</div><div class="sub">الهدف ${tt} مرة · عدّادك</div><div class="go">اضغط تفتح المسبحة</div></div>
+  <div class="pmini" id="hometas"><div class="mt">السبحة</div><div class="big">${tbz}</div><div class="cir">${tn}</div><div class="sub">الهدف ${tt} مرة · عدّادك</div><div class="go">اضغط تفتح السبحة</div></div>
   <div class="pmini" id="homeqib"><div class="mt">القبلة</div><div class="big">${qb}°</div><div class="qc"><svg viewBox="0 0 40 40" width="54" height="54"><circle cx="20" cy="20" r="18" fill="none" stroke="rgba(212,175,55,.45)" stroke-width="1.4"/><path d="M20 7l4 13-4 13-4-13z" fill="#d4af37"/></svg></div><div class="sub">اتجاه الكعبة</div><div class="go">اضغط تفتح البوصلة</div></div>
  </div>
  <div class="pcardr"><div class="mt">القراء</div><div class="pfaces">${faces}</div><button class="pmorel" id="homerec">كل القراء</button></div>
@@ -760,7 +760,7 @@ async function loadDlCount(){
 
 /* ---------- in-app update ---------- */
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
-const APP_CODE=42,APP_NAME='3.30';
+const APP_CODE=43,APP_NAME='3.31';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
 function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
@@ -891,6 +891,7 @@ async function startApp(){
  try{wireMini();paintMini()}catch(e){log('mini '+e)}
  if(!QURAN||!RECS)log('data missing: quran='+!!QURAN+' recs='+!!RECS);
  safe('prayer',renderPrayer);safe('azkar',renderAzkar);safe('quran',renderQuran);safe('listen',renderListen);safe('more',renderMore);loadOpts();safe('set',renderSet);safe('help',renderHelp);
+ try{promoMaybeShow()}catch(e){log('promo '+e)}
  if(IS_NATIVE){try{await locate();safe('prayer',renderPrayer);scheduleAll()}catch(e){log('post-start '+e)}
   try{const last=+(localStorage.updChk||0);if(Date.now()-last>180000)setTimeout(()=>checkUpdate(false),1200)}catch(e){log('upd auto '+e)}
   try{setTimeout(()=>loadDlCount(),1200)}catch(e){log('dl start '+e)}}

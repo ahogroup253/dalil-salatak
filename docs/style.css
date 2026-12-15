@@ -591,3 +591,13 @@ html[data-theme="day"] #updbarBtn{background:linear-gradient(135deg,#f7e7a1,#d4a
 .abrow{padding:12px 14px;border-radius:14px;border:1px solid rgba(212,175,55,.14);background:rgba(var(--c1),.6);font-size:14px;color:var(--txt)}
 .rtr .rt b{display:block;font:700 15px Amiri;color:var(--ink0);line-height:1.5}
 .rtr .rt small{display:block;margin-top:3px;font:500 12px Cairo;color:var(--mut)}
+
+/* ---------- first-open popup ---------- */
+.promo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(var(--c3),.80);opacity:0;transition:.22s ease}
+.promo.on{opacity:1}
+.promoc{width:100%;max-width:420px;background:linear-gradient(160deg,var(--cardHi),var(--deep));border:1.5px solid rgba(212,175,55,.55);border-radius:22px;padding:20px 18px 16px;box-shadow:0 18px 50px rgba(var(--shadow),.55)}
+.promot{font:700 19px Cairo,sans-serif;color:var(--gold2);text-align:center;margin-bottom:12px}
+.promob{font:15px Cairo,sans-serif;line-height:2;color:var(--ink1);text-align:center}
+.promop{width:100%;margin-top:16px;border:0;border-radius:16px;padding:14px 12px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--deep);font:700 15px Cairo,sans-serif}
+.promos{width:100%;margin-top:9px;border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:12px;background:none;color:var(--gold2);font:15px Cairo,sans-serif}
+.promos:disabled{opacity:.55}
