@@ -144,37 +144,51 @@ function methodName(){return METHODS[methodIdx()][1]}
 function placeName(){return localStorage.place||'موقعي (GPS)'}
 function afterTimeChange(){try{scheduleAll()}catch(e){log('sched '+e)}try{renderPrayer()}catch(e){log('pray '+e)}try{renderSet()}catch(e){log('set '+e)}}
 /* ---------- تذكير بالصلاة على النبي ---------- */
-function nabiGet(){try{if(IS_NATIVE)return JSON.parse(NB.nabiGet()||'{}')}catch(e){log('nabi '+e)}return {on:0,every:60,clip:1,clips:[],times:''}}
+function nabiGet(){try{if(IS_NATIVE)return JSON.parse(NB.nabiGet()||'{}')}catch(e){log('nabi '+e)}return {on:0,every:60,clip:1,clips:[],times:'',win:0,wstart:'11:00',wend:'23:00',wevery:60}}
 function nabiEvery(n){const v=+(n&&n.every);return (v===0||v===30||v===60||v===120)?v:60}
-function nabiSet(on,every,clip,times){try{if(IS_NATIVE){const r=String(NB.nabiSet(JSON.stringify({on:on,every:every,clip:clip||1,times:times||''})));if(r.startsWith('error'))log('nabi set '+r)}}catch(e){log('nabi set '+e)}renderSet()}
+function nabiWinEvery(n){const v=+(n&&n.wevery);return (v===5||v===10||v===30||v===60)?v:60}
 function nabiTimes(){const n=nabiGet();return String(n.times||'').split(',').map(s=>s.trim()).filter(s=>/^\d{1,2}:\d{2}$/.test(s))}
+function nabiState(){const n=nabiGet();return {on:(+n.on||0)===1,ev:nabiEvery(n),win:+n.win===1,ws:n.wstart||'11:00',we:n.wend||'23:00',wev:nabiWinEvery(n),times:nabiTimes(),clip:+n.clip||1}}
+function nabiSet(o){try{if(IS_NATIVE){const r=String(NB.nabiSet(JSON.stringify(o)));if(r.startsWith('error'))log('nabi set '+r)}}catch(e){log('nabi set '+e)}renderSet()}
+function nabiSave(patch){const s=nabiState();const o={on:s.on?1:0,every:s.ev,win:s.win?1:0,wstart:s.ws,wend:s.we,wevery:s.wev,times:s.times.join(','),clip:s.clip};if(patch)for(const k in patch)o[k]=patch[k];nabiSet(o)}
 function nabiHtml(){
- const n=nabiGet(),on=(+n.on||0)===1,ev=nabiEvery(n),ts=nabiTimes();
+ const s=nabiState(),on=s.on,ev=s.ev,win=s.win,ts=s.times;
  const cls=(act)=>act?'':'background:none';
- const b=(v,label)=>`<button class="pickb nbb" data-v="${v}" style="flex:1;margin:0;padding:10px 6px;font-size:11.5px;${cls(on&&ev===v)}">${label}${on&&ev===v?' ✓':''}</button>`;
+ const seg=(v,label,act)=>`<button class="pickb nbb" data-v="${v}" style="flex:1;margin:0;padding:10px 6px;font-size:11.5px;${cls(act)}">${label}${act?' ✓':''}</button>`;
  return `<h3 class="sh">تذكير بالصلاة على النبي</h3>
  <div style="display:flex;gap:6px">
- ${b(60,'كل ساعة')}${b(30,'كل نص ساعة')}${b(120,'كل ساعتين')}
+ ${seg(60,'كل ساعة',on&&!win&&ev===60)}${seg(30,'كل نص ساعة',on&&!win&&ev===30)}${seg(120,'كل ساعتين',on&&!win&&ev===120)}
  </div>
  <div style="display:flex;gap:6px;margin-top:8px">
- <button class="pickb nbb" data-v="0" style="flex:1;margin:0;padding:10px 6px;font-size:11.5px;${cls(on&&ev===0)}">أوقات أحددها بنفسي${on&&ev===0?' ✓':''}</button>
- <button class="pickb nbb" data-v="-1" style="flex:1;margin:0;padding:10px 6px;font-size:11.5px;${cls(!on)}">إيقاف${on?'':' ✓'}</button>
+ ${seg(0,'أوقات أحددها بنفسي',on&&!win&&ev===0)}${seg(-2,'بين وقتين',on&&win)}
  </div>
- ${(on&&ev===0)?`<div style="margin-top:8px">${ts.map((t,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input class="nbt" data-i="${i}" type="time" value="${t}" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:600 14px Cairo"><button class="nbd" data-i="${i}" style="border:1px solid var(--line);background:none;border-radius:12px;padding:9px 13px;color:inherit;font:600 13px Cairo">✕</button></div>`).join('')}<button id="nbAdd" class="pickb" style="width:100%;background:none;margin-top:2px">ضيف وقت</button></div>`:''}
+ <div style="display:flex;gap:6px;margin-top:8px">${seg(-1,'إيقاف',!on)}</div>
+ ${(on&&win)?`<div style="margin-top:8px">
+ <div style="display:flex;gap:8px;align-items:center">
+ <span style="font:600 12px Cairo">من</span>
+ <input class="nbws" type="time" value="${s.ws}" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:600 14px Cairo">
+ <span style="font:600 12px Cairo">لـ</span>
+ <input class="nbwe" type="time" value="${s.we}" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:600 14px Cairo">
+ </div>
+ <div class="chips" style="margin-top:8px;flex-wrap:wrap">${[5,10,30,60].map(v=>`<button class="chip nbwi ${s.wev===v?'on':''}" data-v="${v}">${v===60?'كل ساعة':'كل '+ar(v)+' دقيقة'}</button>`).join('')}</div>
+ </div>`:''}
+ ${(on&&!win&&ev===0)?`<div style="margin-top:8px">${ts.map((t,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input class="nbt" data-i="${i}" type="time" value="${t}" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:600 14px Cairo"><button class="nbd" data-i="${i}" style="border:1px solid var(--line);background:none;border-radius:12px;padding:9px 13px;color:inherit;font:600 13px Cairo">✕</button></div>`).join('')}<button id="nbAdd" class="pickb" style="width:100%;background:none;margin-top:2px">ضيف وقت</button></div>`:''}
  <button class="pickb" id="nabit" style="width:100%;background:none;margin-top:8px">▶ جرّب التذكير</button>`;
 }
 function nabiBind(){
- const n=nabiGet();
  const vals=()=>$$('#tab-set .nbt').map(x=>x.value).filter(v=>v);
- const cur=()=>nabiEvery(n);
  $$('#tab-set .nbb').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;
-  if(v<0)nabiSet(0,cur(),+n.clip||1,n.times||'');
-  else if(v===0){let t=nabiTimes();if(!t.length)t=['09:00'];nabiSet(1,0,+n.clip||1,t.join(','))}
-  else nabiSet(1,v,+n.clip||1,n.times||'');
+  if(v<0)nabiSave({on:0});
+  else if(v===-2)nabiSave({on:1,win:1});
+  else if(v===0){const t=nabiTimes();nabiSave({on:1,win:0,every:0,times:(t.length?t:['09:00']).join(',')})}
+  else nabiSave({on:1,win:0,every:v});
  });
- $$('#tab-set .nbt').forEach(inp=>inp.onchange=()=>{const v=vals();if(!v.length){nabiSet(0,60,+n.clip||1,'');return}nabiSet(1,0,+n.clip||1,v.join(','))});
- $$('#tab-set .nbd').forEach(b=>b.onclick=()=>{const v=vals();v.splice(+b.dataset.i,1);if(!v.length){nabiSet(0,60,+n.clip||1,'');return}nabiSet(1,0,+n.clip||1,v.join(','))});
- const ad=$('#nbAdd');if(ad)ad.onclick=()=>{const v=vals();v.push('12:00');nabiSet(1,0,+n.clip||1,v.join(','))};
+ $$('#tab-set .nbws').forEach(i=>i.onchange=()=>nabiSave({on:1,win:1,wstart:i.value||'11:00'}));
+ $$('#tab-set .nbwe').forEach(i=>i.onchange=()=>nabiSave({on:1,win:1,wend:i.value||'23:00'}));
+ $$('#tab-set .nbwi').forEach(b=>b.onclick=()=>nabiSave({on:1,win:1,wevery:+b.dataset.v}));
+ $$('#tab-set .nbt').forEach(inp=>inp.onchange=()=>{const v=vals();if(!v.length){nabiSave({on:0});return}nabiSave({on:1,win:0,every:0,times:v.join(',')})});
+ $$('#tab-set .nbd').forEach(b=>b.onclick=()=>{const v=vals();v.splice(+b.dataset.i,1);if(!v.length){nabiSave({on:0});return}nabiSave({on:1,win:0,every:0,times:v.join(',')})});
+ const ad=$('#nbAdd');if(ad)ad.onclick=()=>{const v=vals();v.push('12:00');nabiSave({on:1,win:0,every:0,times:v.join(',')})};
  const t=$('#nabit');if(t)t.onclick=()=>{try{if(IS_NATIVE){const r=String(NB.nabiTest());if(r.startsWith('error')){customMsg='تعذر تشغيل التذكير';renderSet()}}else{customMsg='التجربة متاحة على التطبيق بس';renderSet()}}catch(e){log('nabitest '+e)}};
 }
 
@@ -574,7 +588,17 @@ const BGS=[
  {n:'مسجد السلطان حسن'},
  {n:'الجامع الأزهر'},
  {n:'الجامع الأزرق'},
- {n:'الجامع الأزرق (٢)'}];
+ {n:'الجامع الأزرق (٢)'},
+ {n:'غروب على مئذنة'},
+ {n:'مئذنة المسجد النبوي ليلًا'},
+ {n:'صحن الجامع الأموي'},
+ {n:'أقواس تاج محل'},
+ {n:'قبة الصخرة عند الغروب'},
+ {n:'مسجد ليلًا'},
+ {n:'جامع محمد علي ليلًا'},
+ {n:'مئذنة محمد علي'},
+ {n:'مئذنة وهلال'},
+ {n:'جامع محمد علي من بعيد'}];
 let OPT={adhan:1,bg:1,prespeak:1};
 function loadOpts(){try{if(IS_NATIVE)hasCustom=+NB.customInfo()>0}catch(e){}try{if(IS_NATIVE)OPT=Object.assign(OPT,JSON.parse(NB.getOpts()||'{}'));else OPT=Object.assign(OPT,JSON.parse(localStorage.opts||'{}'))}catch(e){log('opts '+e)}}
 function saveOpt(k,v){OPT[k]=v;try{if(IS_NATIVE)NB.setOpt(k,v);else localStorage.opts=JSON.stringify(OPT)}catch(e){log('saveOpt '+e)}}
@@ -816,7 +840,7 @@ async function loadDlCount(){
 const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/main/update.json';
 const APP_CODE=43,APP_NAME='3.31';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
-function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:140;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
+function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:200;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
 function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
 function setUpdState(j){try{if(j)localStorage.updAvail=JSON.stringify({code:+j.code,name:j.name||'',url:j.url||'',notes:j.notes||''});else localStorage.removeItem('updAvail')}catch(e){}try{paintUpdBar()}catch(e){}}
 function paintUpdBar(){
@@ -858,12 +882,18 @@ function showUpdate(j,cur){
   +'<div style="font-size:13px;opacity:.85;margin-bottom:16px">م/ هادي خليفه</div>'
   +'<button id="updgo" style="width:100%;padding:13px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--onGold);font:bold 15px Cairo,sans-serif;margin-bottom:8px">تحديث الآن</button>'
   +'<button id="updlater" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--updAltBd);background:none;color:var(--updAltTx);font:14px Cairo,sans-serif">لاحقًا</button>'
-  +'<div style="font-size:11px;opacity:.6;margin-top:12px;line-height:1.7">هيتحمّل الملف، وبعدين هيظهرلك مربع التثبيت من أندرويد وانت اللي تأكّد التثبيت.</div></div>';
+  +'<div id="updstatus" style="font-size:12px;margin-top:10px;line-height:1.8;min-height:18px"></div>'
+  +'<div style="font-size:11px;opacity:.6;margin-top:6px;line-height:1.7">هيتحمّل الملف، وبعدين هيظهرلك مربع التثبيت من أندرويد وانت اللي تأكّد التثبيت.</div>'
+  +'<button id="updlink" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--updAltBd);background:none;color:var(--updAltTx);font:12.5px Cairo,sans-serif;margin-top:8px">لو مفيش حاجة حصلت، افتح رابط التحميل في المتصفح</button></div>';
  document.body.appendChild(o);
+ const st=$('#updstatus');
+ const say=(t,col)=>{if(st){st.textContent=t;st.style.color=col||''}};
  $('#updgo').onclick=()=>{const b=$('#updgo');b.textContent='بيتحمّل…';b.disabled=true;let r='';try{r=String(NB.update(j.url))}catch(e){r='error:'+e}
-  if(r==='needpermission'){updMsg('فعّل «تثبيت تطبيقات مجهولة» للتطبيق، وبعدين اضغط تحديث تاني');b.textContent='تحديث الآن';b.disabled=false;return}
-  if(String(r).startsWith('error')){updMsg('تعذر بدء التحميل: '+r);b.textContent='تحديث الآن';b.disabled=false;return}
-  setTimeout(()=>{o.remove();updMsg('التحميل شغال… هيظهرلك مربع التثبيت لما يخلص')},1200)};
+  if(r==='needpermission'){say('فعّل «تثبيت تطبيقات مجهولة» للتطبيق، وبعدين اضغط تحديث تاني','#f3dc8a');b.textContent='تحديث الآن';b.disabled=false;return}
+  if(String(r).startsWith('error')){say('تعذر بدء التحميل: '+r,'#ff9a9a');b.textContent='تحديث الآن';b.disabled=false;return}
+  say('التحميل شغال… الملف ٣٥ ميجا، سيب الشاشة دي مفتوحة لحد ما يظهر مربع التثبيت.','#f3dc8a');
+  setTimeout(()=>{if(st&&st.textContent.indexOf('التحميل شغال')===0)say('لسه بيتحمّل… لو استنى كتير من غير ما يظهر حاجة، استخدم رابط المتصفح تحت.','#f3dc8a')},45000)};
+ const lk=$('#updlink');if(lk)lk.onclick=()=>{try{NB.openUrl(j.url)}catch(e){log('upd link '+e)}};
  $('#updlater').onclick=()=>o.remove();
 }
 
