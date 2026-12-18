@@ -88,13 +88,16 @@ function renderPrayer(){
   if(!k) khtml=`<div class="pkhstrip"><div><div class="kt">خطة الختمة</div><div class="ks">اقرأ القرآن في 30 أو 60 يوم، والتطبيق يقسّم لك الورد</div></div><button id="khopen">اعمل خطة</button></div>`;
   else{const s=khStats(),kt=khToday();khtml=`<div class="pkhstrip"><div><div class="kt">ورد الختمة النهاردة${khDoneToday()?' ✓':''}</div><div class="ks">${khRange(kt)} · فاضل ${ar(kt.left)} آية · ${ar(s.pct)}٪</div></div><button id="khopen">${khDoneToday()?'تم':'افتح'}</button></div>`}
  }catch(e){}
- $('#tab-prayer').innerHTML=`<div class="phd"><div class="phdtop"><h2>دليل صلاتك</h2>
+ const qsRow=[['qibla','القبلة'],['tasbih','السبحة'],['azkar','الأذكار'],['listen','القراء']]
+  .map(([k,n])=>'<button class="qs" data-go="'+k+'"><span class="qi">'+(IC[k]||IC['names'])+'</span><b>'+n+'</b></button>').join('');
+ $('#tab-prayer').innerHTML=`<div class="phd"><div class="phdtop"><button id="homegear" class="hgear"><svg viewBox="0 0 24 24" width="20" height="20" fill="url(#gg)"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.13.55-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.74 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.39 1.05.7 1.62.94l.36 2.54c.03.24.25.42.5.42h3.84c.25 0 .47-.18.5-.42l.36-2.54c.58-.24 1.13-.55 1.62-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg></button><h2>دليل صلاتك</h2>
   <div class="phdpill" id="hdpill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg> <span>${placeName()}</span></div></div><div class="date phddate">${dt} · ${hijri()}</div>
  <div id="updbar" style="display:none"></div>
  <div class="hero arch" style="margin-top:14px"><div class="archstars"><span>✦</span><span>✦</span><span>✦</span></div><div class="lbl">الصلاة القادمة</div><div class="nm">${nx.n}</div><div class="cd" id="cd">--:--:--</div><div class="tm">${fmt(nx.d)}</div></div>
-  <div class="phpills"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M18 16H6l1.6-2.4V10a4.4 4.4 0 018.8 0v3.6z"/><path d="M10 19h4"/></svg> الأذان يفتح الشاشة لوحده</span><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> تنبيه قبلها 15 د</span></div>
+  <div class="qsrow">${qsRow}</div>
  <div class="ppcards">${chips}</div>
  <div class="pcap" id="hpmtime">الشروق ${fmt(t.sunrise)} · الطريقة: ${methodName()}<span id="phc"></span></div>
+ <div class="phline">الأذان يفتح الشاشة لوحده · تنبيه قبلها 15 د</div>
  ${imgHomeHTML()}
  <div class="pduo">
   <div class="pmini" id="hometas"><div class="mt">السبحة</div><div class="big">${tbz}</div><div class="cir">${tn}</div><div class="sub">الهدف ${tt} مرة · عدّادك</div><div class="go">اضغط تفتح السبحة</div></div>
@@ -106,6 +109,8 @@ function renderPrayer(){
  paintUpdBar();tick();paintDl(+localStorage.dlN||0);loadPhones();try{khBindCard()}catch(e){log("kh card "+e)}
  imgWireHome();
  const hp=$('#hdpill');if(hp)hp.onclick=()=>goTab('set');
+ const hg=$('#homegear');if(hg)hg.onclick=()=>goTab('set');
+ $$('#tab-prayer .qs').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
  const ht=$('#hometas');if(ht)ht.onclick=()=>goTab('tasbih');
  const hq=$('#homeqib');if(hq)hq.onclick=()=>goTab('qibla');
  const hr=$('#homerec');if(hr)hr.onclick=()=>goTab('listen');
@@ -138,6 +143,41 @@ function methodIdx(){const m=+(localStorage.method||0);return (m>=0&&m<METHODS.l
 function methodName(){return METHODS[methodIdx()][1]}
 function placeName(){return localStorage.place||'موقعي (GPS)'}
 function afterTimeChange(){try{scheduleAll()}catch(e){log('sched '+e)}try{renderPrayer()}catch(e){log('pray '+e)}try{renderSet()}catch(e){log('set '+e)}}
+/* ---------- تذكير بالصلاة على النبي ---------- */
+function nabiGet(){try{if(IS_NATIVE)return JSON.parse(NB.nabiGet()||'{}')}catch(e){log('nabi '+e)}return {on:0,every:60,clip:1,clips:[],times:''}}
+function nabiEvery(n){const v=+(n&&n.every);return (v===0||v===30||v===60||v===120)?v:60}
+function nabiSet(on,every,clip,times){try{if(IS_NATIVE){const r=String(NB.nabiSet(JSON.stringify({on:on,every:every,clip:clip||1,times:times||''})));if(r.startsWith('error'))log('nabi set '+r)}}catch(e){log('nabi set '+e)}renderSet()}
+function nabiTimes(){const n=nabiGet();return String(n.times||'').split(',').map(s=>s.trim()).filter(s=>/^\d{1,2}:\d{2}$/.test(s))}
+function nabiHtml(){
+ const n=nabiGet(),on=(+n.on||0)===1,ev=nabiEvery(n),ts=nabiTimes();
+ const cls=(act)=>act?'':'background:none';
+ const b=(v,label)=>`<button class="pickb nbb" data-v="${v}" style="flex:1;margin:0;padding:10px 6px;font-size:11.5px;${cls(on&&ev===v)}">${label}${on&&ev===v?' ✓':''}</button>`;
+ return `<h3 class="sh">تذكير بالصلاة على النبي</h3>
+ <div style="display:flex;gap:6px">
+ ${b(60,'كل ساعة')}${b(30,'كل نص ساعة')}${b(120,'كل ساعتين')}
+ </div>
+ <div style="display:flex;gap:6px;margin-top:8px">
+ <button class="pickb nbb" data-v="0" style="flex:1;margin:0;padding:10px 6px;font-size:11.5px;${cls(on&&ev===0)}">أوقات أحددها بنفسي${on&&ev===0?' ✓':''}</button>
+ <button class="pickb nbb" data-v="-1" style="flex:1;margin:0;padding:10px 6px;font-size:11.5px;${cls(!on)}">إيقاف${on?'':' ✓'}</button>
+ </div>
+ ${(on&&ev===0)?`<div style="margin-top:8px">${ts.map((t,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input class="nbt" data-i="${i}" type="time" value="${t}" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:600 14px Cairo"><button class="nbd" data-i="${i}" style="border:1px solid var(--line);background:none;border-radius:12px;padding:9px 13px;color:inherit;font:600 13px Cairo">✕</button></div>`).join('')}<button id="nbAdd" class="pickb" style="width:100%;background:none;margin-top:2px">ضيف وقت</button></div>`:''}
+ <button class="pickb" id="nabit" style="width:100%;background:none;margin-top:8px">▶ جرّب التذكير</button>`;
+}
+function nabiBind(){
+ const n=nabiGet();
+ const vals=()=>$$('#tab-set .nbt').map(x=>x.value).filter(v=>v);
+ const cur=()=>nabiEvery(n);
+ $$('#tab-set .nbb').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;
+  if(v<0)nabiSet(0,cur(),+n.clip||1,n.times||'');
+  else if(v===0){let t=nabiTimes();if(!t.length)t=['09:00'];nabiSet(1,0,+n.clip||1,t.join(','))}
+  else nabiSet(1,v,+n.clip||1,n.times||'');
+ });
+ $$('#tab-set .nbt').forEach(inp=>inp.onchange=()=>{const v=vals();if(!v.length){nabiSet(0,60,+n.clip||1,'');return}nabiSet(1,0,+n.clip||1,v.join(','))});
+ $$('#tab-set .nbd').forEach(b=>b.onclick=()=>{const v=vals();v.splice(+b.dataset.i,1);if(!v.length){nabiSet(0,60,+n.clip||1,'');return}nabiSet(1,0,+n.clip||1,v.join(','))});
+ const ad=$('#nbAdd');if(ad)ad.onclick=()=>{const v=vals();v.push('12:00');nabiSet(1,0,+n.clip||1,v.join(','))};
+ const t=$('#nabit');if(t)t.onclick=()=>{try{if(IS_NATIVE){const r=String(NB.nabiTest());if(r.startsWith('error')){customMsg='تعذر تشغيل التذكير';renderSet()}}else{customMsg='التجربة متاحة على التطبيق بس';renderSet()}}catch(e){log('nabitest '+e)}};
+}
+
 /* ---------- daily wird reminder ---------- */
 function ymdNum(d){d=d||new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 function wirdCfg(){
@@ -505,7 +545,19 @@ const ADH=[
  {n:'الأذان الأول',d:'تسجيل كامل · ١:٢٦ د'},
  {n:'الأذان الثاني',d:'تسجيل كامل · ٢:٣٤ د'},
  {n:'الأذان الثالث',d:'تسجيل كامل · ٣:٠٣ د'},
- {n:'الأذان الرابع',d:'تسجيل قصير · ٠:٤٢ د'}];
+ {n:'الأذان الرابع',d:'تسجيل قصير · ٠:٤٢ د'},
+ {n:'أذان مصر ١',d:'تسجيل كامل · ٤:٠٦ د'},
+ {n:'أذان مصر ٢',d:'تسجيل كامل · ٣:٥٧ د'},
+ {n:'أذان مصر ٣',d:'تسجيل كامل · ٣:٣٠ د'},
+ {n:'أذان مصر ٤',d:'تسجيل كامل · ٣:٢١ د'},
+ {n:'أذان مصر ٥',d:'تسجيل كامل · ٣:٢٤ د'},
+ {n:'أذان مصر ٦',d:'تسجيل كامل · ٢:٤٦ د'},
+ {n:'أذان مصر ٧',d:'تسجيل كامل · ٢:٠٨ د'},
+ {n:'أذان مصر ٨',d:'تسجيل كامل · ٤:١٢ د'},
+ {n:'أذان مصر ٩',d:'تسجيل كامل · ٣:٠٤ د'},
+ {n:'أذان المنشاوي',d:'تسجيل كامل · ٣:٥٣ د'},
+ {n:'أذان نصر الدين طوبار',d:'تسجيل كامل · ٤:٢٣ د'},
+ {n:'أذان النقشبندي',d:'تسجيل كامل · ٢:٢٤ د'}];
 const BGS=[
  {n:'كحلي وذهبي'},
  {n:'مسجد باريس'},
@@ -581,6 +633,7 @@ function renderSet(){
  <div class="manrow" style="margin-top:8px"><div class="mf"><span>وقت التذكير</span><input id="wirdtime" type="time" value="${wirdCfg().time}"></div></div>
  <button class="pickb" id="wirdtest" style="width:100%;background:none;margin-top:8px">▶ جرّب إشعار الورد</button>
  <div class="tfs">لو الورد اتفوّت، بيجيلك إشعار صغير من غير صوت بعد التذكير بساعتين، وبيختفي لوحدو أول ما تسجل وردك.</div>
+ ${nabiHtml()}
  <h3 class="sh">تنبيه قبل الصلاة</h3><button class="pickb" id="pre" style="width:100%;background:none">${preOn()?'✅ شغّال':'⬜ مقفول'} · إشعار «اقتربت صلاة…» قبل كل صلاة بربع ساعة</button><button class="pickb" id="prsp" style="width:100%;background:none;margin-top:8px">${OPT.prespeak?'🔊 نطق «اقتربت صلاة…» بالصوت: شغّال':'🔇 نطق «اقتربت صلاة…» بالصوت: مقفول'}</button><button class="pickb" id="pret" style="width:100%;background:none;margin-top:8px">▶ جرّب إشعار الاقتراب</button>
  <button class="pickb" id="firb" style="width:100%;background:none;margin-top:8px">🛠 سجل التنبيهات (للتشخيص لو الأذان فاتك)</button><pre id="firlog" class="hidden" style="white-space:pre-wrap;text-align:right;font-size:13px;line-height:1.9;background:rgba(0,0,0,.35);padding:10px;border-radius:10px;margin-top:8px"></pre>
  <h3 class="sh">خلفية شاشة الأذان</h3><div class="bgg">${BGS.map((_,i)=>bgCard(i)).join('')}</div>
@@ -601,6 +654,7 @@ function renderSet(){
  const sh=$('#shr');if(sh)sh.onclick=shareApp;
  const ub=$('#updb');if(ub)ub.onclick=()=>checkUpdate(true);
  silBind();
+ nabiBind();
  const msel=$('#meth');if(msel)msel.onchange=()=>{localStorage.method=msel.value;afterTimeChange()};
  $$('#cities .chip').forEach(b=>b.onclick=()=>{const c=CITIES[+b.dataset.c];coords={latitude:c[1],longitude:c[2]};localStorage.coords=JSON.stringify(coords);localStorage.place=c[0];afterTimeChange()});
  const ug=$('#usegps');if(ug)ug.onclick=async()=>{try{await locate();localStorage.place='موقعي (GPS)'}catch(e){log('gps '+e)}afterTimeChange()};
