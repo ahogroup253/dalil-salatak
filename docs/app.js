@@ -884,16 +884,18 @@ function showUpdate(j,cur){
   +'<button id="updlater" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--updAltBd);background:none;color:var(--updAltTx);font:14px Cairo,sans-serif">لاحقًا</button>'
   +'<div id="updstatus" style="font-size:12px;margin-top:10px;line-height:1.8;min-height:18px"></div>'
   +'<div style="font-size:11px;opacity:.6;margin-top:6px;line-height:1.7">هيتحمّل الملف، وبعدين هيظهرلك مربع التثبيت من أندرويد وانت اللي تأكّد التثبيت.</div>'
-  +'<button id="updlink" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--updAltBd);background:none;color:var(--updAltTx);font:12.5px Cairo,sans-serif;margin-top:8px">لو مفيش حاجة حصلت، افتح رابط التحميل في المتصفح</button></div>';
+  +'<button id="updlink" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--updAltBd);background:none;color:var(--updAltTx);font:12.5px Cairo,sans-serif;margin-top:8px">لو مفيش حاجة حصلت، افتح رابط التحميل في المتصفح</button>'
+  +'<button id="updhelp" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--updAltBd);background:none;color:var(--updAltTx);font:12.5px Cairo,sans-serif;margin-top:8px">مش عارف تحدّث؟</button></div>';
  document.body.appendChild(o);
  const st=$('#updstatus');
  const say=(t,col)=>{if(st){st.textContent=t;st.style.color=col||''}};
- $('#updgo').onclick=()=>{const b=$('#updgo');b.textContent='بيتحمّل…';b.disabled=true;let r='';try{r=String(NB.update(j.url))}catch(e){r='error:'+e}
+ $('#updgo').onclick=()=>{const b=$('#updgo');b.textContent='بيتحمّل…';b.disabled=true;let r='';try{r=String(NB.update(j.url,j.sha256||''))}catch(e){r='error:'+e}
   if(r==='needpermission'){say('فعّل «تثبيت تطبيقات مجهولة» للتطبيق، وبعدين اضغط تحديث تاني','#f3dc8a');b.textContent='تحديث الآن';b.disabled=false;return}
   if(String(r).startsWith('error')){say('تعذر بدء التحميل: '+r,'#ff9a9a');b.textContent='تحديث الآن';b.disabled=false;return}
-  say('التحميل شغال… الملف ٣٥ ميجا، سيب الشاشة دي مفتوحة لحد ما يظهر مربع التثبيت.','#f3dc8a');
+  say('التحميل شغال… الملف '+ar(Math.round((+j.size||39000000)/1000000))+' ميجا، سيب الشاشة دي مفتوحة لحد ما يظهر مربع التثبيت.','#f3dc8a');
   setTimeout(()=>{if(st&&st.textContent.indexOf('التحميل شغال')===0)say('لسه بيتحمّل… لو استنى كتير من غير ما يظهر حاجة، استخدم رابط المتصفح تحت.','#f3dc8a')},45000)};
  const lk=$('#updlink');if(lk)lk.onclick=()=>{try{NB.openUrl(j.url)}catch(e){log('upd link '+e)}};
+ const hp=$('#updhelp');if(hp)hp.onclick=()=>{try{NB.openUrl('https://ahogroup253.github.io/dalil-salatak/install/')}catch(e){try{window.open('https://ahogroup253.github.io/dalil-salatak/install/','_blank')}catch(_){}}}
  $('#updlater').onclick=()=>o.remove();
 }
 
