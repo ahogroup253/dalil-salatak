@@ -170,7 +170,7 @@ function nabiHtml(){
  <span style="font:600 12px Cairo">لـ</span>
  <input class="nbwe" type="time" value="${s.we}" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:600 14px Cairo">
  </div>
- <div class="chips" style="margin-top:8px;flex-wrap:wrap">${[5,10,30,60].map(v=>`<button class="chip nbwi ${s.wev===v?'on':''}" data-v="${v}">${v===60?'كل ساعة':'كل '+ar(v)+' دقيقة'}</button>`).join('')}</div>
+ <div style="display:flex;gap:6px;margin-top:8px">${[5,10,30,60].map(v=>`<button class="pickb nbwi" data-v="${v}" style="flex:1;margin:0;padding:10px 4px;font-size:11.5px;${s.wev===v?'':'background:none'}">${v===60?'كل ساعة':'كل '+ar(v)+' دقيقة'}</button>`).join('')}</div>
  </div>`:''}
  ${(on&&!win&&ev===0)?`<div style="margin-top:8px">${ts.map((t,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input class="nbt" data-i="${i}" type="time" value="${t}" style="flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:600 14px Cairo"><button class="nbd" data-i="${i}" style="border:1px solid var(--line);background:none;border-radius:12px;padding:9px 13px;color:inherit;font:600 13px Cairo">✕</button></div>`).join('')}<button id="nbAdd" class="pickb" style="width:100%;background:none;margin-top:2px">ضيف وقت</button></div>`:''}
  <button class="pickb" id="nabit" style="width:100%;background:none;margin-top:8px">▶ جرّب التذكير</button>`;
@@ -178,7 +178,7 @@ function nabiHtml(){
 function nabiBind(){
  const vals=()=>$$('#tab-set .nbt').map(x=>x.value).filter(v=>v);
  $$('#tab-set .nbb').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;
-  if(v<0)nabiSave({on:0});
+  if(v===-1)nabiSave({on:0});
   else if(v===-2)nabiSave({on:1,win:1});
   else if(v===0){const t=nabiTimes();nabiSave({on:1,win:0,every:0,times:(t.length?t:['09:00']).join(',')})}
   else nabiSave({on:1,win:0,every:v});
