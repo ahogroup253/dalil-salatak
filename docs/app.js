@@ -308,28 +308,126 @@ function openReader(n,goto,nopush){
 /* ---------- listen: reciter list -> surah grid -> player ---------- */
 const audio=new Audio();let cur={r:0,s:1},lv='recs';
 function avHTML(x,cls){return `<div class="${cls}${x.img?' has':''}">${x.img?`<img src="${x.img}" alt="">`:(x.name.split(' ')[1]?x.name.split(' ')[1][0]:x.name[0])}</div>`}
+
+/* ---------- قائمتي: قائمة استماع شخصية، محفوظة على الجهاز ---------- */
+function myGet(){try{const a=JSON.parse(localStorage.mylist||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function mySet(a){try{localStorage.mylist=JSON.stringify((a||[]).slice(0,300))}catch(e){}}
+function myKey(it){return it.t+'|'+(it.r==null?'':it.r)+'|'+(it.s==null?'':it.s)+'|'+(it.i==null?'':it.i)+'|'+(it.j==null?'':it.j)}
+function myHas(it){const k=myKey(it);return myGet().some(x=>myKey(x)===k)}
+function myToggle(it){
+ const a=myGet(),k=myKey(it),i=a.findIndex(x=>myKey(x)===k);
+ if(i>=0){a.splice(i,1);mySet(a);return false}
+ a.push(it);mySet(a);return true;
+}
+function myCount(){return myGet().length}
+function myQName(n){const q=QURAN&&QURAN[n-1];return q?q.name.replace('سُورَةُ ','').replace('سورة ','').trim():''}
+function myTitle(it){
+ if(it.t==='x'){const s=RARE_DATA&&RARE_DATA[it.i];const t=s&&s.tr?s.tr[it.j]:null;return t?t.t:''}
+ return 'سورة '+myQName(it.s);
+}
+function mySub(it){
+ if(it.t==='x'){const s=RARE_DATA&&RARE_DATA[it.i];return s?s.n:''}
+ const r=RECS&&RECS[it.r];return r?(r.name+' · '+r.type):'';
+}
+function myImg(it){
+ if(it.t==='x'){
+  const s=RARE_DATA&&RARE_DATA[it.i];if(!s||!s.p)return '';
+  return s.p.indexOf('/')>=0?s.p:('img/rare/'+s.p+'.jpg');
+ }
+ const r=RECS&&RECS[it.r];return r&&r.img?r.img:'';
+}
+function myPos(){try{const p=JSON.parse(localStorage.mylast||'null');return (p&&p.it)?p:null}catch(e){return null}}
+function mySavePos(it,pos){
+ if(!it||!(pos>3))return;
+ try{
+  const now=Date.now(),p=myPos();
+  if(p&&myKey(p.it)===myKey(it)&&now-(p.at||0)<4000)return;
+  localStorage.mylast=JSON.stringify({it:it,pos:Math.round(pos),at:now});
+ }catch(e){}
+}
+function myCurItem(){return {t:'r',r:cur.r,s:cur.s}}
+const PL={on:false,i:-1};
+function plStart(i){
+ const a=myGet();if(!a[i])return;
+ PL.on=true;PL.i=i;
+ myPlayItem(a[i]);
+}
+function myPlayItem(it,seek){
+ if(it.t==='x'){
+  try{audio.pause()}catch(e){}
+  if(typeof rarePlay==='function')rarePlay(it.i,it.j);
+ }else{
+  try{if(typeof RARE!=='undefined'&&RARE.a&&!RARE.a.paused)RARE.a.pause()}catch(e){}
+  playSurah(it.s,it.r);
+ }
+ if(seek&&seek>3){setTimeout(()=>{try{audio.currentTime=seek}catch(e){}},700)}
+}
+function plNext(){
+ if(!PL.on)return false;
+ const a=myGet();
+ if(PL.i+1<a.length){plStart(PL.i+1);return true}
+ PL.on=false;PL.i=-1;return false;
+}
+function myCardHTML(){
+ const n=myCount(),p=myPos();
+ const sub=n?(ar(n)+' '+(n===1?'تلاوة':'تلاوات')+' · تكمّل من حيث وقفت'):'لسه فاضية · ضيف تلاواتك هنا';
+ return `<button class="mycard" id="myopen">
+  <span class="myic"><i></i><i></i><i></i></span>
+  <span class="mytx"><span class="myn">قائمتي</span><span class="mys">${sub}</span></span>
+  <span class="chev">‹</span></button>`;
+}
+function renderMyList(){
+ const a=myGet(),p=myPos();
+ const rows=a.length?a.map((it,i)=>{
+  const im=myImg(it);
+  return `<div class="mlrow">
+   <button class="mlgo" data-i="${i}">${im?`<span class="rlav has"><img src="${im}" alt=""></span>`:'<span class="rlav"></span>'}<span class="rltx"><span class="rlnm">${myTitle(it)}</span><span class="rlty">${mySub(it)}</span></span><span class="rlpl"></span></button>
+   <button class="mlrm" data-i="${i}" aria-label="شيل من قائمتي">✕</button></div>`;
+ }).join(''):'<div class="loc" style="line-height:1.9;margin-top:22px">قائمتي فاضية. افتح أي قارئ واختار سورة، واضغط «+» اللي جانبها عشان تدخل هنا.</div>';
+ const resume=(p&&a.length)?`<button class="pickb" id="mlres" style="width:100%;background:none;margin-bottom:10px">▶ كمّل من حيث وقفت · ${myTitle(p.it)}</button>`:'';
+ $('#tab-listen').innerHTML=`<button class="back" id="mlback">‹ القراء</button><h2>قائمتي</h2><div class="date">${a.length?ar(a.length)+' '+(a.length===1?'تلاوة':'تلاوات')+' · بتشتغل بالترتيب':'لسه فاضية'}</div>`+
+  resume+
+  (a.length?`<button class="pickb" id="mlall" style="width:100%;background:none;margin-bottom:10px">▶ شغّل القائمة من الأول</button>`:'')+
+  `<div class="mllist">${rows}</div>`;
+ $('#mlback').onclick=()=>{lv='recs';try{ST.pop()}catch(e){}renderListen()};
+ const all=$('#mlall');if(all)all.onclick=()=>{if(a.length){plStart(0);lv='player';}};
+ const rs=$('#mlres');if(rs)rs.onclick=()=>{PL.on=false;PL.i=-1;myPlayItem(p.it,p.pos)};
+ $$('#tab-listen .mlgo').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;plStart(i)});
+ $$('#tab-listen .mlrm').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const arr=myGet();arr.splice(i,1);mySet(arr);renderMyList()});
+}
+function myToggleCurrent(btn){
+ const it=myCurItem(),added=myToggle(it);
+ if(btn)btn.textContent=added?'✓ في قائمتي':'+ ضيف لقائمتي';
+ try{updMsg(added?'ضفتها لقائمتي':'شلتها من قائمتي')}catch(e){}
+ try{if(lv==='recs')renderListen()}catch(e){}
+}
 function renderListen(){
  try{paintMini()}catch(e){}
  try{dlRefresh()}catch(e){}
  if(lv==='player'){renderPlayerView();return}
  if(lv==='grid'){renderSurahGrid();return}
+ if(lv==='mylist'){renderMyList();return}
+ const _onair=!!audio.getAttribute('src');
  $('#tab-listen').innerHTML=`<h2>استماع</h2><div class="date">اختر القارئ ثم السورة</div>
  <button class="pickb" id="dlopen" style="width:100%;background:none;margin-bottom:12px">${dlCount()?'التنزيلات · '+ar(dlCount())+' سورة · '+fmtSize(dlTotalSize()):'تنزيل السور للاستماع أوفلاين'}</button>`+
-  `<div class="rgrid">`+RECS.map((x,i)=>`<button class="rcard" data-i="${i}">${avHTML(x,'rcav')}<div class="nm">${x.name}</div><div class="ty">${x.type} · ${ar(x.surahs.length)} سورة</div></button>`).join('')+`</div>`+
+  myCardHTML()+
+  `<div class="rlist2">`+RECS.map((x,i)=>{const on=_onair&&cur.r===i;return `<button class="rlrow${on?' playing':''}" data-i="${i}">${avHTML(x,'rlav')}<span class="rltx"><span class="rlnm">${on?'<i class="dot"></i>':''}${x.name}</span><span class="rlty">${x.type} · ${ar(x.surahs.length)} سورة</span>${on?'<span class="rlnow">بيتشتغل: سورة '+myQName(cur.s)+'</span>':''}</span><span class="rlpl"></span></button>`}).join('')+`</div>`+
   `<div class="loc" style="line-height:1.9;margin-top:14px">التلاوات من mp3quran.net، بتتسمع من النت أو من نسخة محفوظة على جهازك للاستخدام الشخصي.</div>`;
  const dlb=$('#dlopen');if(dlb)dlb.onclick=()=>openDownloads();
- $$('#tab-listen .rcard').forEach(b=>b.onclick=()=>openReciter(+b.dataset.i));
+ $$('#tab-listen .rlrow').forEach(b=>b.onclick=()=>openReciter(+b.dataset.i));
+ const _mc=$('#myopen');if(_mc)_mc.onclick=()=>{lv='mylist';ST.push({k:'mylist'});ensureSentinel();renderListen()};
 }
 function openReciter(i){cur.r=i;lv='grid';ST.push({k:'grid',r:i});ensureSentinel();renderListen()}
 function renderSurahGrid(){
  try{dlRefresh()}catch(e){}
  const r=RECS[cur.r];
- const cards=r.surahs.map(n=>`<button class="sc${dlHas(cur.r,n)?' dld':''}" data-n="${n}"><span class="no">${ar(n)}</span><span class="nm">${QURAN[n-1].name.replace('سُورَةُ ','')}</span></button>`).join('');
+ const cards=r.surahs.map(n=>{const inmy=myHas({t:'r',r:cur.r,s:n});return `<div class="scw"><button class="sc${dlHas(cur.r,n)?' dld':''}" data-n="${n}"><span class="no">${ar(n)}</span><span class="nm">${QURAN[n-1].name.replace('سُورَةُ ','')}</span></button><button class="scadd${inmy?' on':''}" data-n="${n}" aria-label="ضيف لقائمتي">${inmy?'✓':'+'}</button></div>`}).join('');
  $('#tab-listen').innerHTML=`<button class="back" id="gback">‹ القراء</button><h2>${r.name}</h2><div class="date">${r.type} · ${ar(r.surahs.length)} سورة</div>
  <button class="pickb" id="gdl" style="width:100%;background:none;margin-bottom:10px">تنزيل سور القارئ ده</button><div class="sgrid">${cards}</div>`;
  const gd=$('#gdl');if(gd)gd.onclick=()=>openDownloads();
  $('#gback').onclick=()=>goBackView();
  $$('#tab-listen .sc').forEach(b=>b.onclick=()=>playSurah(+b.dataset.n));
+ $$('#tab-listen .scadd').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=+b.dataset.n;const added=myToggle({t:'r',r:cur.r,s:n});b.textContent=added?'✓':'+';b.classList.toggle('on',added);try{updMsg(added?'ضفتها لقائمتي':'شلتها من قائمتي')}catch(e2){}});
 }
 function renderPlayerView(){
  const r=RECS[cur.r],n=cur.s,s=QURAN[n-1];
@@ -343,6 +441,7 @@ function renderPlayerView(){
   <div class="pltime"><span id="ct"></span><span id="dt"></span><span id="rt"></span></div>
   <div class="plstat" id="plstat">بيت حمّل السورة…</div>
   <div class="plc"><button id="pv">⏮</button><button class="pp" id="pp">${audio.paused?'▶':'⏸'}</button><button id="nx">⏭</button></div>
+  <button class="plmy" id="plmy">${myHas(myCurItem())?'✓ في قائمتي':'+ ضيف لقائمتي'}</button>
   <button class="plslp" id="slpb" data-on="${sleepUntilMs()?'1':'0'}">${sleepUntilMs()?'مؤقت الإيقاف · '+sleepTxt():'مؤقت الإيقاف'}</button>
   <div class="plh">✕ يلغي السورة ويرجعك تختار سورة تانية</div></div>
   <div class="plinks"><button id="plfb">تابعنا على فيسبوك</button><button id="plsh">انشر التطبيق لوجه الله</button></div></div>`;
@@ -352,6 +451,7 @@ function renderPlayerView(){
  $('#pp').onclick=()=>{if(audio.paused){audio.play().catch(()=>{});$('#pp').textContent='⏸'}else{audio.pause();$('#pp').textContent='▶'}};
  const step=d=>{let m=cur.s+d;while(m>=1&&m<=114&&!r.surahs.includes(m))m+=d;if(m>=1&&m<=114)playSurah(m)};
  $('#pv').onclick=()=>step(-1);$('#nx').onclick=()=>step(1);
+ $('#plmy').onclick=()=>myToggleCurrent($('#plmy'));
  $('#slpb').onclick=()=>sleepSheet();
  $('#sk').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000};
  updateTimes();
@@ -549,9 +649,9 @@ audio.onerror=()=>{
   return;
  }
  const st=$('#plstat');if(st){st.dataset.err='1';st.textContent='مقدرناش نحمّل السورة. اتّأكد من النت وجرّب تاني.';st.classList.remove('hidden')}const k=$('#sk');if(k)k.disabled=true};
-audio.ontimeupdate=updateTimes;
+audio.ontimeupdate=()=>{updateTimes();try{if(audio.getAttribute('src')&&!audio.paused)mySavePos(myCurItem(),audio.currentTime)}catch(e){}};
 audio.addEventListener('play',()=>{try{paintMini()}catch(e){}mediaPush(false)});audio.addEventListener('pause',()=>{try{paintMini()}catch(e){}mediaPush(false)});audio.addEventListener('emptied',()=>{try{paintMini()}catch(e){}});
-audio.onended=()=>{const r=RECS[cur.r];let m=cur.s+1;while(m<=114&&!r.surahs.includes(m))m++;if(m<=114)playSurah(m);else{try{mediaStop()}catch(e){}}};
+audio.onended=()=>{if(plNext())return;const r=RECS[cur.r];let m=cur.s+1;while(m<=114&&!r.surahs.includes(m))m++;if(m<=114)playSurah(m);else{try{mediaStop()}catch(e){}}};
 
 
 /* ---------- settings: adhan voice + popup background ---------- */
@@ -924,6 +1024,7 @@ function renderTop(){
   if(st.t==='listen'){goTabRaw('listen');renderListen();return}
   goTabRaw(st.t);return
  }
+ if(st.k==='mylist'){lv='mylist';goTabRaw('listen');renderListen();return}
  if(st.k==='grid'){cur.r=st.r;lv='grid';goTabRaw('listen');renderListen();return}
  if(st.k==='player'){cur.r=st.r;cur.s=st.s;lv='player';goTabRaw('listen');renderListen();return}
  if(st.k==='reader'){goTabRaw('quran');openReader(st.s,0,1);return}

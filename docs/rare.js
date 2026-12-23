@@ -7,7 +7,8 @@ function rareAud(){if(!RARE.a){const a=new Audio();a.preload='none';RARE.a=a;
  a.addEventListener('pause',()=>rareMediaPush(false));
  a.addEventListener('ended',()=>{if(RARE.i+1>=(RARE_DATA[RARE.cur]||{tr:[]}).tr.length)rareStopAll()});
  a.addEventListener('playing',()=>{RARE.err=''});
- a.addEventListener('ended',()=>{const s=RARE_DATA[RARE.cur];if(s&&RARE.i+1<s.tr.length)rarePlay(RARE.cur,RARE.i+1)});
+ a.addEventListener('ended',()=>{if(typeof plNext==='function'&&plNext())return;const s=RARE_DATA[RARE.cur];if(s&&RARE.i+1<s.tr.length)rarePlay(RARE.cur,RARE.i+1)});
+ a.addEventListener('timeupdate',()=>{try{if(!a.paused&&RARE.cur>=0&&RARE.i>=0)mySavePos({t:'x',i:RARE.cur,j:RARE.i},a.currentTime)}catch(e){}});
 }return RARE.a}
 function rareUrl(s,t){return 'https://archive.org/download/'+s.item+'/'+encodeURIComponent(t.f)}
 function rareKey(si,i){return 'rare_'+RARE_DATA[si].id+'_'+i}
@@ -95,11 +96,12 @@ function rareList(){
  el.innerHTML='<button class="back" id="rback">‹ الشيوخ</button>'+
  '<div class="rhead">'+rareAv(s,'rhav')+'<div><b>'+s.n+'</b><small>'+s.b+'</small></div></div>'+
  rarePlayerHTML()+
- '<div class="rlist">'+s.tr.map((t,i)=>'<div class="rrow"><button class="rtr" data-s="'+si+'" data-i="'+i+'"><span class="rn">'+ar(i+1)+'</span><span class="rt"><b>'+t.t+'</b>'+(t.k?'<small>'+t.k+'</small>':'')+'</span><span class="rm">'+rareMin(t.m)+'</span></button>'+(rareNat()?'<button class="rdl" data-s="'+si+'" data-i="'+i+'" aria-label="تنزيل"></button>':'')+'</div>').join('')+'</div>'+
+ '<div class="rlist">'+s.tr.map((t,i)=>{const inmy=(typeof myHas==='function')&&myHas({t:'x',i:si,j:i});return '<div class="rrow"><button class="rtr" data-s="'+si+'" data-i="'+i+'"><span class="rn">'+ar(i+1)+'</span><span class="rt"><b>'+t.t+'</b>'+(t.k?'<small>'+t.k+'</small>':'')+'</span><span class="rm">'+rareMin(t.m)+'</span></button><button class="rmy'+(inmy?' on':'')+'" data-s="'+si+'" data-i="'+i+'" aria-label="ضيف لقائمتي">'+(inmy?'✓':'+')+'</button>'+(rareNat()?'<button class="rdl" data-s="'+si+'" data-i="'+i+'" aria-label="تنزيل"></button>':'')+'</div>'}).join('')+'</div>'+
  '<div class="loc" style="line-height:1.9;margin-top:14px">التسجيلات من أرشيف الإنترنت (archive.org). صور الشيوخ من ويكيميديا كومنز (ملكية عامة)، ما عدا الشعشاعي برخصة CC BY-SA 4.0.</div>';
  $('#rback').onclick=()=>{RARE.open=-1;renderRare();el.scrollTop=0};
  $$('#tab-rare .rtr').forEach(b=>b.onclick=()=>rarePlay(+b.dataset.s,+b.dataset.i));
  try{dlRefresh()}catch(e){}
+ $$('#tab-rare .rmy').forEach(b=>b.onclick=e=>{e.stopPropagation();const si2=+b.dataset.s,i2=+b.dataset.i;const added=myToggle({t:'x',i:si2,j:i2});b.textContent=added?'✓':'+';b.classList.toggle('on',added);try{updMsg(added?'ضفتها لقائمتي':'شلتها من قائمتي')}catch(e2){}});
  $$('#tab-rare .rdl').forEach(b=>b.onclick=()=>{const a=+b.dataset.s,i=+b.dataset.i;if(rareHas(a,i)){try{dlDelete([rareKey(a,i)])}catch(e){}rareMarks()}else if(b.dataset.st!=='busy'){rareDl([[a,i]]);rareMarks()}});
  rareWirePlayer();rareMarks();rarePaint();try{if(dlBusy())rareWatch()}catch(e){}
 }

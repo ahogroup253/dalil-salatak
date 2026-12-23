@@ -609,3 +609,45 @@ html[data-theme="day"] #updbarBtn{background:linear-gradient(135deg,#f7e7a1,#d4a
 .qsrow .qs .qi{display:flex;align-items:center;justify-content:center}
 
 .phline{text-align:center;font:600 11.5px Cairo;color:var(--gold2);margin-top:6px;white-space:nowrap}
+
+
+/* ===== قائمتي + قائمة القراء ===== */
+.mycard{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:linear-gradient(135deg,var(--cardHi),var(--card));border:1px solid rgba(212,175,55,.45);border-radius:20px;padding:14px 16px;margin:4px 0 14px;color:var(--txt);font-family:inherit;box-shadow:0 10px 26px rgba(var(--shadow),.3)}
+.mycard:active{transform:scale(.99)}
+.myic{flex:0 0 46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.myic i{display:block;height:3px;border-radius:2px;background:#1d1400}
+.myic i:nth-child(1){width:22px}.myic i:nth-child(2){width:16px}.myic i:nth-child(3){width:19px}
+.mytx{flex:1;min-width:0;display:flex;flex-direction:column}
+.myn{font:700 17px Cairo,sans-serif;color:var(--ink0)}
+.mys{font:600 11.5px Cairo,sans-serif;color:var(--gold);margin-top:3px}
+.chev{flex:none;font-size:22px;color:var(--gold);line-height:1}
+.rlist2{margin-top:6px}
+.rlrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid rgba(212,175,55,.13);padding:11px 6px;color:var(--txt);font-family:inherit}
+.rlrow:last-child{border-bottom:0}
+.rlav{flex:0 0 46px;width:46px;height:46px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(212,175,55,.42);background:rgba(var(--c2),.9);display:flex;align-items:center;justify-content:center;font:700 15px Cairo,sans-serif;color:var(--gold2)}
+.rlav.has{padding:0}
+.rlav img{width:100%;height:100%;object-fit:cover;display:block}
+.rltx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rlnm{font:700 15px Cairo,sans-serif;color:var(--ink1);display:flex;align-items:center;gap:7px}
+.rlty{font:600 11.5px Cairo,sans-serif;color:var(--mut)}
+.rlnow{font:600 11px Cairo,sans-serif;color:var(--gold);margin-top:1px}
+.rlpl{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(212,175,55,.4);position:relative}
+.rlpl:after{content:'';position:absolute;top:50%;left:50%;transform:translate(-38%,-50%);border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent var(--gold)}
+.rlrow.playing{background:linear-gradient(270deg,rgba(212,175,55,.14),rgba(212,175,55,.02));border-right:4px solid var(--gold);border-radius:14px;padding-right:12px;margin:4px 0}
+.rlrow.playing .rlnm{color:var(--gold2)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.rlrow.playing .rlpl:after{border-color:transparent}
+.rlrow.playing .rlpl:before,.rlrow.playing .rlpl:after{content:'';position:absolute;top:50%;width:3px;height:9px;background:var(--gold);border:0;transform:translateY(-50%)}
+.rlrow.playing .rlpl:before{left:9px}.rlrow.playing .rlpl:after{left:15px}
+.scw{position:relative}
+.scw .sc{width:100%}
+.scadd{position:absolute;bottom:5px;left:6px;width:20px;height:20px;border-radius:50%;background:none;color:var(--gold);border:1px solid rgba(212,175,55,.5);font:700 12px Cairo,sans-serif;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2;padding:0}
+.scadd.on{background:rgba(212,175,55,.18);border-color:var(--gold);color:var(--gold2)}
+.plmy{width:100%;margin:10px 0 8px;padding:10px;border-radius:12px;border:1px solid rgba(212,175,55,.5);background:none;color:var(--gold2);font:600 13px Cairo,sans-serif}
+.rmy{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(212,175,55,.45);background:none;color:var(--gold2);font:700 15px Cairo,sans-serif;line-height:1;display:flex;align-items:center;justify-content:center}
+.rmy.on{background:rgba(212,175,55,.16)}
+.mllist{margin-top:6px}
+.mlrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(212,175,55,.13)}
+.mlrow:last-child{border-bottom:0}
+.mlgo{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:right;background:none;border:0;padding:11px 4px;color:var(--txt);font-family:inherit}
+.mlrm{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(212,175,55,.35);background:none;color:var(--mut);font:600 13px Cairo,sans-serif}

@@ -72,4 +72,9 @@
 <script src="hadithbooks.js"></script>
 <script src="promo.js"></script>
 <script src="app.js"></script>
+
+<script>
+try{localStorage.tourDone='1'}catch(e){}
+setTimeout(function(){try{goTab('listen')}catch(e){document.title='ERR '+e}},900);
+</script>
 </body></html>
