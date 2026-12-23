@@ -1064,7 +1064,23 @@ window.addEventListener('popstate',function(){sentinelUp=false;navBack()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{if(sleepUntilMs()&&sleepLeft()<=0)sleepFire()}catch(e){};try{adhanDuaCheck()}catch(e){log('adua '+e)}}});
 window.addEventListener('focus',()=>{try{adhanDuaCheck()}catch(e){}});
 window.__dalilBackRoot=function(){try{navBack();return 'handled'}catch(e){return 'none'}};
-window.__openTab=function(t){try{goTab(t);return 'ok'}catch(e){return 'none'}};
+let __lastNativeTab=0;
+window.__openTab=function(t){__lastNativeTab=Date.now();try{goTab(t);return 'ok'}catch(e){return 'none'}};
+/* كل فتحة للتطبيق تبدأ من مواقيت الصلاة، إلا لو الفتحة جاية من إشعار أو ودجت بيحدد تاب معين */
+function homeReset(){
+ try{ST=[{k:'tab',t:'prayer'}]}catch(e){}
+ try{lv='recs'}catch(e){}
+ try{const rd=$('#reader');if(rd)rd.classList.remove('open')}catch(e){}
+ try{const bs=$('#bmscreen');if(bs)bs.classList.remove('open')}catch(e){}
+ try{const khs=$('#khscreen');if(khs)khs.classList.remove('open')}catch(e){}
+ try{const ds=$('#dlscreen');if(ds){ds.classList.remove('open');DLOPEN=false}}catch(e){}
+ try{const sh=$('#aysheet');if(sh)sh.classList.remove('open')}catch(e){}
+ try{const ac=$('#aycard');if(ac)ac.classList.remove('open')}catch(e){}
+ try{if(typeof MP!=='undefined'&&MP&&MP.open)mpClose()}catch(e){}
+ try{renderTop()}catch(e){}
+ try{paintMini()}catch(e){}
+ try{ensureSentinel()}catch(e){}
+}
 try{history.replaceState({v:'base'},'');ensureSentinel()}catch(e){}
 $$('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
 function safe(name,fn){try{fn()}catch(e){log('render '+name+' failed: '+(e&&e.stack||e));const el=$('#tab-'+name);if(el)el.innerHTML='<div class="errbox"><b>حصل خطأ في عرض الشاشة دي</b><br><small dir="ltr">'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small><br><button class="conf" onclick="location.reload()">إعادة المحاولة</button></div>'}}
@@ -1072,7 +1088,7 @@ function banner(m){let b=$('#errban');if(!b){b=document.createElement('div');b.i
 window.addEventListener('error',e=>banner(e.message));window.addEventListener('unhandledrejection',e=>banner(String(e.reason)));
 async function startApp(){
  $('#app').classList.remove('hidden');
- if(started){renderPrayer();try{adhanDuaCheck()}catch(e){}return}started=true;
+ if(started){renderPrayer();try{if(Date.now()-__lastNativeTab>3000)homeReset()}catch(e){log('home '+e)}try{adhanDuaCheck()}catch(e){}return}started=true;
  try{if(!localStorage.tourDone)setTimeout(()=>{try{startTour()}catch(e){log('tour '+e)}},1600)}catch(e){log('tour '+e)}
  QURAN=window.QURAN_DATA;RECS=window.RECS_DATA;
  try{wireMini();paintMini()}catch(e){log('mini '+e)}
