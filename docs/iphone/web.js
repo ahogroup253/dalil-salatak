@@ -27,9 +27,9 @@
     if (document.getElementById('wsheet')) return;
     const steps = isIOS
       ? `<div class="ws"><b>١</b><span>افتح الرابط في <b>Safari</b> — مش من جوه فيسبوك أو واتساب.</span></div>
-         <div class="ws"><b>٢</b><span>اضغط زر المشاركة <span class="wico">&#8679;</span> اللي تحت في النص.</span></div>
+         <div class="ws"><b>٢</b><span>اضغط زر المشاركة <span class="wico">&#8679;</span> اللي تحت في النص — في iOS 26 ممكن تلاقيه جوه زر «⋯» جنب شريط العنوان.</span></div>
          <div class="ws"><b>٣</b><span>اختار «إضافة إلى الشاشة الرئيسية» <span class="wico">&#43;</span></span></div>
-         <div class="ws"><b>٤</b><span>اضغط «إضافة»، وبعدها افتح التطبيق من الأيقونة الجديدة.</span></div>`
+         <div class="ws"><b>٤</b><span>سيب «فتح كتطبيق ويب» شغال، واضغط «إضافة»، وبعدها افتح التطبيق من الأيقونة الجديدة.</span></div>`
       : `<div class="ws"><b>١</b><span>افتح الرابط في متصفح الموبايل (Chrome مثلًا).</span></div>
          <div class="ws"><b>٢</b><span>من قائمة المتصفح &#8942; اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</span></div>
          <div class="ws"><b>٣</b><span>أكّد، وبعدها افتح التطبيق من الأيقونة الجديدة.</span></div>`;
