@@ -1,0 +1,137 @@
+[
+ {
+  "id": "w01",
+  "file": "wall/w01.jpg",
+  "theme": "masjid",
+  "author": "Gaspare Fossati (artist, 1809-1883) Louis Haghe",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Gaspare_Fossati_-_Louis_Haghe_-_Vue_g%C3%A9n%C3%A9rale_de_la_grande_nef,_en_regardant_l%27occident_(Hagia_Sophia_-_Ayasofya_Mosque_nave).jpg"
+ },
+ {
+  "id": "w02",
+  "file": "wall/w02.jpg",
+  "theme": "masjid",
+  "author": "Phillip Maiwald Nikopol",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sheikh-Lotf-Allah_mosque_wall_and_ceiling.jpg"
+ },
+ {
+  "id": "w03",
+  "file": "wall/w03.jpg",
+  "theme": "arch",
+  "author": "AIDEPCUL",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shah-i-Zinda_ichki_o%E2%80%98tish_ravoqlari.jpg"
+ },
+ {
+  "id": "w04",
+  "file": "wall/w04.jpg",
+  "theme": "arch",
+  "author": "AIDEPCUL",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shah-i-Zinda_ravoqli_ichki_yo%E2%80%98lagi.jpg"
+ },
+ {
+  "id": "w05",
+  "file": "wall/w05.jpg",
+  "theme": "masjid",
+  "author": "GourmetBean",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Two-tiered_arches_at_the_Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba.jpg"
+ },
+ {
+  "id": "w06",
+  "file": "wall/w06.jpg",
+  "theme": "arch",
+  "author": "Jorge Láscar from Melbourne, Australia",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Geometric_Islamic_patterns_on_the_Foyer_of_the_Petronas_Towers_(18952680436).jpg"
+ },
+ {
+  "id": "w07",
+  "file": "wall/w07.jpg",
+  "theme": "art",
+  "author": "Mike Prince from Bangalore, India",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Islamic_Art_(4782241406).jpg"
+ },
+ {
+  "id": "w08",
+  "file": "wall/w08.jpg",
+  "theme": "art",
+  "author": "David Merrett from Daventry, England",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Islamic_Geometric_Pattern_(38927862194).jpg"
+ },
+ {
+  "id": "w09",
+  "file": "wall/w09.jpg",
+  "theme": "art",
+  "author": "Sadat Shami",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Islamic_tile.jpg"
+ },
+ {
+  "id": "w10",
+  "file": "wall/w10.jpg",
+  "theme": "callig",
+  "author": "Mir Hossein Khoshnevis",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Arabic_Calligraphy_-_Mir_Hosayn_-_1293_AH_-_Islamic_Consultative_Assembly_Museum_of_Iran.jpg"
+ },
+ {
+  "id": "w11",
+  "file": "wall/w11.jpg",
+  "theme": "callig",
+  "author": "Abbas",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Persian_Calligraphy_-_Abbas_-_Islamic_Consultative_Assembly_Museum_of_Iran.jpg"
+ },
+ {
+  "id": "w12",
+  "file": "wall/w12.jpg",
+  "theme": "callig",
+  "author": "Attributed to Mirza Gholam Reza Esfahani",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Persian_Calligraphy_-_Attributed_to_Gholamreza_-_Islamic_Consultative_Assembly_Museum_of_Iran.jpg"
+ },
+ {
+  "id": "w13",
+  "file": "wall/w13.jpg",
+  "theme": "nature",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sand_dunes_2,_Libyan_Desert,_Dakhla_Oasis,_Egypt.jpg"
+ },
+ {
+  "id": "w14",
+  "file": "wall/w14.jpg",
+  "theme": "nature",
+  "author": "ESO/C. Malin",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Crescent_(malin_2781).jpg"
+ },
+ {
+  "id": "w15",
+  "file": "wall/w15.jpg",
+  "theme": "nature",
+  "author": "ESO and Andy Strappazzon",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Crescent_Moon_ESO.jpg"
+ }
+]
