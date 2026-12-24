@@ -73,7 +73,7 @@ function rarePaint(){
  else{st.classList.remove('bad');st.textContent=((!dur&&a&&!a.paused)||(a&&a.readyState<3&&playing))?'بيتحمّل…':''}
  $$('#tab-rare .rtr').forEach(b=>b.classList.toggle('on',+b.dataset.s===RARE.cur&&+b.dataset.i===RARE.i));
 }
-function rareAv(s,cls){const ini=s.n.replace('الشيخ ','');return '<div class="'+cls+(s.p?' has':'')+'">'+(s.p?'<img src="'+(s.p.indexOf('/')>0?s.p:'img/rare/'+s.p+'.jpg')+'" alt="">':ini[0])+'</div>'}
+function rareAv(s,cls){const ini=s.n.replace('الشيخ ','');return '<div class="'+cls+(s.p?' has':'')+'">'+(s.p?'<img src="'+(s.p.indexOf('/')>0?s.p:'img/rare/'+s.p+'.jpg')+'" alt="" loading="lazy">':ini[0])+'</div>'}
 function rarePlayerHTML(){
  return '<div id="rareplayer" class="rareplayer hidden"><div class="rpt"><b id="rptitle"></b><small id="rpsub"></small></div>'+
  '<input id="rpsk" type="range" min="0" max="1000" value="0" disabled><div class="rprow"><span id="rptime"></span><button id="rppp" aria-label="تشغيل">▶</button></div>'+

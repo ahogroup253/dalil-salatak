@@ -1,13 +1,8 @@
 /* دليل صلاتك — service worker (3.37 web) */
-const V = 'dalil-v337-1';
+const V = 'dalil-v337-2';
 const CORE = [
   './', 'index.html', 'style.css', 'app.js', 'web.js', 'manifest.webmanifest',
-  'adhan.umd.min.js', 'data.js', 'azkar.js', 'duas.js', 'names.js', 'events.js',
-  'more.js', 'help.js', 'mushaf.js', 'pages.js', 'khatma.js', 'downloads.js', 'adhandua.js',
-  'library.js', 'rare-data.js', 'rare.js', 'imgcards.js', 'cardlib.js', 'imglib.js',
-  'advice.js', 'advlib.js', 'hadithbooks.js',
-  'fonts/Cairo.ttf', 'fonts/Amiri-Regular.ttf', 'fonts/Amiri-Bold.ttf', 'fonts/AmiriQuran.ttf',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+  'icons/icon-192.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {

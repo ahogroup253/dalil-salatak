@@ -308,7 +308,7 @@ function openReader(n,goto,nopush){
 
 /* ---------- listen: reciter list -> surah grid -> player ---------- */
 const audio=new Audio();let cur={r:0,s:1},lv='recs';
-function avHTML(x,cls){return `<div class="${cls}${x.img?' has':''}">${x.img?`<img src="${x.img}" alt="">`:(x.name.split(' ')[1]?x.name.split(' ')[1][0]:x.name[0])}</div>`}
+function avHTML(x,cls){return `<div class="${cls}${x.img?' has':''}">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:(x.name.split(' ')[1]?x.name.split(' ')[1][0]:x.name[0])}</div>`}
 
 /* ---------- قائمتي: قائمة استماع شخصية، محفوظة على الجهاز ---------- */
 function myGet(){try{const a=JSON.parse(__LS.mylist||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
@@ -736,7 +736,7 @@ function setExtraHtml(){
  ${OFFK.map(k=>orow(k,'iqb',+iq[k]||0)).join('')}`;
 }
 function renderSet(){
- const bgCard=i=>`<button class="bgc ${OPT.bg===i?'on':''}" data-i="${i}">${i?`<img src="bg/${i}.jpg" alt="">`:'<div class="plain"></div>'}<span>${BGS[i].n}</span></button>`;
+ const bgCard=i=>`<button class="bgc ${OPT.bg===i?'on':''}" data-i="${i}">${i?`<img src="bg/${i}.jpg" alt="" loading="lazy">`:'<div class="plain"></div>'}<span>${BGS[i].n}</span></button>`;
  $('#tab-set').innerHTML=`<h2>الإعدادات</h2><div class="date">اختار صوت الأذان وخلفية شاشته</div><h3 class="sh">المظهر</h3><div class="themebar"><button class="thb${themePref()==='day'?' on':''}" data-th="day">نهاري</button><button class="thb${themePref()==='night'?' on':''}" data-th="night">ليلي</button><button class="thb${themePref()==='sys'?' on':''}" data-th="sys">حسب النظام</button></div><div class="tfs">الشكل ده بيطبّق على التطبيق كله، مش الصفحة الرئيسية بس.</div>
  <h3 class="sh">صوت الأذان</h3>`+ADH.map((x,j)=>`<div class="rec ${OPT.adhan===j+1?'on':''}" data-i="${j+1}"><span class="av">${ar(j+1)}</span><div style="flex:1;text-align:right"><div class="nm">${x.n}</div><div class="ty">${x.d}</div></div><span class="pvb" data-i="${j+1}">${pvIdx===j+1?'⏹':'▶'}</span></div>`).join('')+
  `<div class="rec ${OPT.adhan===5?'on':''}" data-i="5"><span class="av">♪</span><div style="flex:1;text-align:right"><div class="nm">ملف من تلفونك</div><div class="ty">${hasCustom?'اتحدد ملف · اضغط عشان تختاره':'لسه ماحددتش ملف'}</div></div><span class="pvb" data-i="5">${pvIdx===5?'⏹':'▶'}</span></div>
