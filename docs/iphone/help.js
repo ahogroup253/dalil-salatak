@@ -67,8 +67,8 @@ function startTour(manual){
   <div style="font-size:13.5px;line-height:2;opacity:.9;margin-bottom:16px">${s.d}</div>
   <button id="tournext" style="width:100%;padding:12px;border-radius:12px;border:0;background:linear-gradient(135deg,#f7e7a1,#d4af37);color:#0b1a33;font:bold 14.5px Cairo,sans-serif">${last?'تم':'التالي'}</button>
   <button id="tourskip" style="width:100%;padding:10px;margin-top:8px;border-radius:12px;border:1px solid #3a5a86;background:none;color:#cfe0ff;font:13.5px Cairo,sans-serif">${last?'':'تخطّي'}</button></div>`;
-  $('#tournext').onclick=()=>{if(last){localStorage.tourDone='1';o.remove()}else{tourIdx++;draw()}};
-  $('#tourskip').onclick=()=>{localStorage.tourDone='1';o.remove()};
+  $('#tournext').onclick=()=>{if(last){__LS.tourDone='1';o.remove()}else{tourIdx++;draw()}};
+  $('#tourskip').onclick=()=>{__LS.tourDone='1';o.remove()};
  };
  draw();
 }

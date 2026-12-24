@@ -6,9 +6,9 @@ function qOff(s,a){const c=qcum();return (c[s-1]||0)+(a-1)}
 function qPos(off){const c=qcum();off=Math.max(0,Math.min(Q_TOT-1,off));let s=1;for(let i=1;i<c.length;i++){if(off<c[i]){s=i;break}}return {s:s,a:off-(c[s-1]||0)+1}}
 function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function todayStr(){return ds(new Date())}
-function khGet(){try{const k=JSON.parse(localStorage.khatma||'null');return (k&&k.days&&k.quota)?k:null}catch(e){return null}}
-function khSet(k){try{localStorage.khatma=JSON.stringify(k)}catch(e){}}
-function khClear(){try{localStorage.removeItem('khatma')}catch(e){}}
+function khGet(){try{const k=JSON.parse(__LS.khatma||'null');return (k&&k.days&&k.quota)?k:null}catch(e){return null}}
+function khSet(k){try{__LS.khatma=JSON.stringify(k)}catch(e){}}
+function khClear(){try{__LS.removeItem('khatma')}catch(e){}}
 function khCreate(days,fromOff,time,on){
  days=Math.max(1,Math.min(3650,+days||30));fromOff=Math.max(0,Math.min(Q_TOT-1,+fromOff||0));
  const total=Q_TOT-fromOff;const quota=Math.max(1,Math.ceil(total/days));
@@ -115,7 +115,7 @@ function renderKhatma(){
  let el=$('#khscreen');
  if(!el){el=document.createElement('div');el.id='khscreen';el.className='reader';document.body.appendChild(el)}
  const k=khGet();
- const bm=(function(){try{return JSON.parse(localStorage.bookmark||'null')}catch(e){return null}})();
+ const bm=(function(){try{return JSON.parse(__LS.bookmark||'null')}catch(e){return null}})();
  if(!k){khSetup(el,bm);return}
  const s=khStats(),t=khToday(),done=khDoneToday();
  el.innerHTML='<div class="bar"><button id="khback">رجوع ‹</button><button id="khmus">المصحف</button></div>'+

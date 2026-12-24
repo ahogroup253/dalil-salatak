@@ -10,14 +10,14 @@ const MG=[
  ['مشاركة ونصائح',[['img','img','مكتبة الصور','آيات وأذكار وأدعية للمشاركة'],['adv','adv','نصائح للشباب','نصائح بمصادرها']]],
  ['التطبيق',[['set','set','الإعدادات','الأذان والمظهر'],['help','help','المساعدة والأسئلة','دليل وأسئلة شائعة'],['about','names','حول التطبيق','النسخة والمطوّر'],['fb','fb','تابعنا على فيسبوك','صفحتنا على فيسبوك']]]
 ];
-function moreGroup(){const v=+localStorage.moreg;return (v>=0&&v<MG.length)?v:0}
+function moreGroup(){const v=+__LS.moreg;return (v>=0&&v<MG.length)?v:0}
 function renderMore(){
  const gi=moreGroup();
  $('#tab-more').innerHTML=`<h2>المزيد</h2><div class="date">كل خدمات التطبيق</div>`
   +`<div class="chips" style="flex-wrap:wrap">${MG.map((g,j)=>`<button class="chip ${j===gi?'on':''}" data-g="${j}">${g[0]}</button>`).join('')}</div>`
   +`<div class="tiles">${MG[gi][1].map(([k,i,n,s])=>`<button class="tile" data-go="${k}"><span class="ti">${IC[i]}</span><b>${n}</b><small>${s}</small></button>`).join('')}</div>`
 ;
- $$('#tab-more .chip').forEach(b=>b.onclick=()=>{localStorage.moreg=+b.dataset.g;renderMore()});
+ $$('#tab-more .chip').forEach(b=>b.onclick=()=>{__LS.moreg=+b.dataset.g;renderMore()});
  $$('#tab-more .tile').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='fb')return openFB();goTab(g)});
 }
 /* month prayer times */
@@ -114,7 +114,7 @@ function renderQibla(){
  },3000);
 }
 /* tasbih */
-let TS=JSON.parse(localStorage.tasbih||'{"n":0,"t":-1,"p":0,"tot":0}');
+let TS=JSON.parse(__LS.tasbih||'{"n":0,"t":-1,"p":0,"tot":0}');
 /* كل الأذكار بتتقرا من بيانات التطبيق نفسها (DUAS / AZKAR) — مفيش نص بيتكتب هنا */
 function tasbihAll(){
  const out=[],A=(window.DUAS&&DUAS.after)||[],C=(window.AZKAR&&AZKAR.common)||[];
@@ -148,7 +148,7 @@ function renderTasbih(){
   <button id="tsr" class="conf" style="margin-top:10px">تصفير العدّاد</button>
  </div>`;
  wireBack('tab-tasbih');
- const save=()=>{try{localStorage.tasbih=JSON.stringify(TS)}catch(e){}};
+ const save=()=>{try{__LS.tasbih=JSON.stringify(TS)}catch(e){}};
  $$('#tab-tasbih [data-p]').forEach(b=>b.onclick=()=>{TS.p=+b.dataset.p;TS.n=0;save();renderTasbih()});
  $$('#tab-tasbih [data-t]').forEach(b=>b.onclick=()=>{TS.t=+b.dataset.t;TS.n=0;save();renderTasbih()});
  $('#tsr').onclick=()=>{TS.n=0;save();renderTasbih()};
@@ -198,12 +198,12 @@ function renderNames(){
   m.innerHTML=`<div class="mc"><div class="mn">${x.a}</div><p>${x.m}</p><button class="conf" id="nmc">إغلاق</button></div>`;m.classList.add('open');$('#nmc').onclick=()=>m.classList.remove('open')});
 }
 /* bookmark */
-function getBM(){try{return JSON.parse(localStorage.bookmark||'null')}catch(e){return null}}
+function getBM(){try{return JSON.parse(__LS.bookmark||'null')}catch(e){return null}}
 function bmBanner(){const b=getBM(),el=$('#bmcont');if(!el)return;if(!b||!QURAN){el.classList.add('hidden');return}
  el.classList.remove('hidden');el.innerHTML=`<span>🔖 كمّل من آخر مكان: <b>${QURAN[b.s-1].name.replace('سُورَةُ ','')}</b> آية ${ar(b.a)}</span>`;el.onclick=()=>openReader(b.s,b.a)}
 function wireBookmarks(n){
  const bm=getBM();$$('#reader .ay').forEach(sp=>{const i=+sp.dataset.i+1;if(bm&&bm.s===n&&bm.a===i)sp.classList.add('bm');
-  sp.onclick=()=>{const c=getBM();if(c&&c.s===n&&c.a===i){localStorage.removeItem('bookmark');sp.classList.remove('bm')}else{localStorage.bookmark=JSON.stringify({s:n,a:i});$$('#reader .ay.bm').forEach(x=>x.classList.remove('bm'));sp.classList.add('bm')}bmBanner()}});
+  sp.onclick=()=>{const c=getBM();if(c&&c.s===n&&c.a===i){__LS.removeItem('bookmark');sp.classList.remove('bm')}else{__LS.bookmark=JSON.stringify({s:n,a:i});$$('#reader .ay.bm').forEach(x=>x.classList.remove('bm'));sp.classList.add('bm')}bmBanner()}});
 }
 
 /* حول التطبيق */

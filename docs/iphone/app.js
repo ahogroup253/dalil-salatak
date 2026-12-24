@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const PN=[['Fajr','الفجر'],['Sunrise','الشروق'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const IS_NATIVE=!!window.DalilNative;
-let QURAN=null,RECS=null,coords=JSON.parse(localStorage.coords||'{"latitude":30.0444,"longitude":31.2357}');
+let QURAN=null,RECS=null,coords=JSON.parse(__LS.coords||'{"latitude":30.0444,"longitude":31.2357}');
 
 /* ---------- permissions gate ---------- */
 let started=false;
@@ -20,7 +20,7 @@ const PERMS=[
  {id:'bat',ic:'🔋',n:'تجاهل توفير البطارية / التشغيل في الخلفية',r:'عشان الموبايل ميقفلش التطبيق في الخلفية ويفوّتك الأذان. على هونر: فعّل التشغيل التلقائي والتشغيل في الخلفية وخلّيه "إدارة يدوية".'}];
 const MSG={};
 function nstatus(){try{return JSON.parse(NB.status())}catch(e){log('status failed: '+e);return null}}
-function batOK(st){return st.bat||localStorage.batConfirm==='1'}
+function batOK(st){return st.bat||__LS.batConfirm==='1'}
 function isOK(id,st){return id==='bat'?batOK(st):!!st[id]}
 function renderGate(){
  if(!NB){$('#perm-list').innerHTML='<div class="perm"><div class="pn">خطأ: ملف التطبيق ناقص. ثبّت النسخة الأحدث.</div></div>';return false}
@@ -29,7 +29,7 @@ function renderGate(){
   return `<div class="perm" data-id="${p.id}"><div class="ic">${p.ic}</div><div style="flex:1"><div class="pn">${p.n}</div><div class="pr">${p.r}</div>${MSG[p.id]&&!ok?`<div class="pm">${MSG[p.id]}</div>`:''}${p.id==='bat'&&!ok&&MSG.bat?'<button class="conf" id="batc">أنا فعّلتها ✓</button>':''}</div><div class="st ${ok?'ok':'no'}">${ok?'مفعّل ✓':'اضغط للتفعيل'}</div></div>`}).join('')+
   `<div class="dbgbar"><a id="dbgt">سجل التشخيص</a> · ${st.model||''} · Android ${st.sdk||''}</div><pre id="dbg" class="hidden"></pre>`;
  $$('#perm-list .perm').forEach(el=>el.onclick=()=>ask(el.dataset.id));
- const bc=$('#batc');if(bc)bc.onclick=e=>{e.stopPropagation();localStorage.batConfirm='1';gateCheck()};
+ const bc=$('#batc');if(bc)bc.onclick=e=>{e.stopPropagation();__LS.batConfirm='1';gateCheck()};
  $('#dbgt').onclick=()=>{const d=$('#dbg');d.classList.toggle('hidden');d.textContent=LOG.join('\n')};
  return PERMS.every(p=>isOK(p.id,st));
 }
@@ -61,7 +61,7 @@ function times(d=new Date()){
  add('fajr',+o.Fajr||0);add('dhuhr',+o.Dhuhr||0);add('asr',+o.Asr||0);add('maghrib',+o.Maghrib||0);add('isha',+o.Isha||0);
  return pt;
 }
-const is24=()=>localStorage.h24==='1';
+const is24=()=>__LS.h24==='1';
 function clk(h,mn){h=((h%24)+24)%24;mn=((mn%60)+60)%60;const mm=(mn<10?'0':'')+mn;
  if(is24())return (h<10?'0':'')+h+':'+mm;
  let hh=h%12;if(hh===0)hh=12;return hh+':'+mm+(h<12?' صباح':' مساء')}
@@ -107,7 +107,7 @@ function renderPrayer(){
  <div class="pcardr"><div class="mt">القراء</div><div class="pfaces">${faces}</div><button class="pmorel" id="homerec">كل القراء</button></div>
  ${khtml}
 `;
- paintUpdBar();tick();paintDl(+localStorage.dlN||0);loadPhones();try{khBindCard()}catch(e){log("kh card "+e)}
+ paintUpdBar();tick();paintDl(+__LS.dlN||0);loadPhones();try{khBindCard()}catch(e){log("kh card "+e)}
  imgWireHome();
  const hp=$('#hdpill');if(hp)hp.onclick=()=>goTab('set');
  const hg=$('#homegear');if(hg)hg.onclick=()=>goTab('set');
@@ -123,26 +123,26 @@ function tick(){if(window.__lym===undefined)window.__lym=ymdNum();if(ymdNum()!==
 setInterval(tick,1000);
 
 /* ---------- appearance: day / night / system ---------- */
-function themePref(){const t=localStorage.theme;return (t==='day'||t==='night')?t:'sys'}
+function themePref(){const t=__LS.theme;return (t==='day'||t==='night')?t:'sys'}
 function themeResolved(){const p=themePref();if(p!=='sys')return p;try{return matchMedia('(prefers-color-scheme: dark)').matches?'night':'day'}catch(e){return 'night'}}
 function applyTheme(){const r=themeResolved();document.documentElement.dataset.theme=r;
  try{const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',r==='day'?'#f5eddd':'#060d1f')}catch(e){}}
-function setTheme(v){try{localStorage.theme=v}catch(e){}applyTheme();
+function setTheme(v){try{__LS.theme=v}catch(e){}applyTheme();
  try{renderSet()}catch(e){}try{renderMore()}catch(e){}try{renderPrayer()}catch(e){}}
 applyTheme();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(themePref()==='sys')applyTheme()})}catch(e){}
-const preOn=()=>localStorage.pre!=='0';
+const preOn=()=>__LS.pre!=='0';
 const METHODS=[['Egyptian','الهيئة المصرية العامة للمساحة'],['MuslimWorldLeague','رابطة العالم الإسلامي'],['UmmAlQura','أم القرى (السعودية)'],['Karachi','كراتشي'],['Dubai','دبي'],['Qatar','قطر'],['Kuwait','الكويت'],['Singapore','سنغافورة'],['Turkey','تركيا'],['Tehran','طهران'],['NorthAmerica','أمريكا الشمالية (ISNA)'],['MoonsightingCommittee','لجنة رؤية الهلال']];
 const CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['المنصورة',31.0409,31.3785],['طنطا',30.7865,31.0004],['الزقازيق',30.5877,31.502],['بورسعيد',31.2653,32.3019],['السويس',29.9668,32.5498],['الإسماعيلية',30.6043,32.2715],['دمياط',31.4165,31.8133],['الفيوم',29.3084,30.8428],['بني سويف',29.0661,31.0994],['المنيا',28.1099,30.7503],['أسيوط',27.1809,31.1837],['سوهاج',26.5591,31.6957],['قنا',26.1551,32.716],['الأقصر',25.6872,32.6396],['أسوان',24.0889,32.8998],['الغردقة',27.2579,33.8116],['شرم الشيخ',27.9158,34.3299],['مرسى مطروح',31.3543,27.2373]];
 const OFFK=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
 const pnOf=k=>(PN.find(p=>p[0]===k)||[k,k])[1];
-function offs(){try{return JSON.parse(localStorage.poff||'{}')}catch(e){return {}}}
-function setOff(k,v){const o=offs();o[k]=Math.max(-30,Math.min(30,+v||0));localStorage.poff=JSON.stringify(o)}
-function iqCfg(){try{return Object.assign({on:0},JSON.parse(localStorage.iq||'{}'))}catch(e){return {on:0}}}
-function setIq(k,v){const c=iqCfg();c[k]=v;localStorage.iq=JSON.stringify(c)}
-function methodIdx(){const m=+(localStorage.method||0);return (m>=0&&m<METHODS.length)?m:0}
+function offs(){try{return JSON.parse(__LS.poff||'{}')}catch(e){return {}}}
+function setOff(k,v){const o=offs();o[k]=Math.max(-30,Math.min(30,+v||0));__LS.poff=JSON.stringify(o)}
+function iqCfg(){try{return Object.assign({on:0},JSON.parse(__LS.iq||'{}'))}catch(e){return {on:0}}}
+function setIq(k,v){const c=iqCfg();c[k]=v;__LS.iq=JSON.stringify(c)}
+function methodIdx(){const m=+(__LS.method||0);return (m>=0&&m<METHODS.length)?m:0}
 function methodName(){return METHODS[methodIdx()][1]}
-function placeName(){return localStorage.place||'موقعي (GPS)'}
+function placeName(){return __LS.place||'موقعي (GPS)'}
 function afterTimeChange(){try{scheduleAll()}catch(e){log('sched '+e)}try{renderPrayer()}catch(e){log('pray '+e)}try{renderSet()}catch(e){log('set '+e)}}
 /* ---------- تذكير بالصلاة على النبي ---------- */
 function nabiGet(){try{if(IS_NATIVE)return JSON.parse(NB.nabiGet()||'{}')}catch(e){log('nabi '+e)}return {on:0,every:60,clip:1,clips:[],times:'',win:0,wstart:'11:00',wend:'23:00',wevery:60}}
@@ -197,14 +197,14 @@ function nabiBind(){
 function ymdNum(d){d=d||new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 function wirdCfg(){
  let plan=null;try{plan=khGet()}catch(e){}
- let g={};try{g=JSON.parse(localStorage.wird||'{}')}catch(e){}
+ let g={};try{g=JSON.parse(__LS.wird||'{}')}catch(e){}
  if(plan&&plan.on&&plan.time)return {on:1,time:plan.time,plan:plan};
  if(g&&g.on&&g.time)return {on:1,time:g.time,plan:plan};
  return {on:0,time:(g&&g.time)||'21:00',plan:plan};
 }
 function setWirdCfg(k,v){
  const c=wirdCfg();const g={on:c.on,time:c.time};g[k]=v;
- try{localStorage.wird=JSON.stringify(g)}catch(e){}
+ try{__LS.wird=JSON.stringify(g)}catch(e){}
  try{const p=khGet();if(p){if(k==='on')p.on=v?1:0;if(k==='time')p.time=v;khSet(p)}}catch(e){}
  try{scheduleAll()}catch(e){}
 }
@@ -230,7 +230,7 @@ async function scheduleAll(){
  try{if(NB.setClock)NB.setClock(is24()?1:0)}catch(e){log('clock '+e)}
 }
 async function locate(){
- try{const p=JSON.parse(NB.location()||'null');if(p)coords={latitude:p.latitude,longitude:p.longitude};localStorage.coords=JSON.stringify(coords)}catch(e){}
+ try{const p=JSON.parse(NB.location()||'null');if(p)coords={latitude:p.latitude,longitude:p.longitude};__LS.coords=JSON.stringify(coords)}catch(e){}
 }
 
 /* ---------- azkar ---------- */
@@ -250,13 +250,13 @@ function renderDuas(){
 function zkChips(){const m=[['morning','أذكار الصباح'],['evening','أذكار المساء'],['after',DUA_MODES.after],['daily',DUA_MODES.daily],['selected',DUA_MODES.selected]];return '<div class="chips">'+m.map(([k,n])=>`<button class="chip ${zkMode===k?'on':''}" data-m="${k}">${n}</button>`).join('')+'</div>'}
 function renderAzkar(){
  if(DUA_MODES[zkMode])return renderDuas();
- const key='zk-'+zkMode+'-'+new Date().toDateString();const st=JSON.parse(localStorage[key]||'{}');
+ const key='zk-'+zkMode+'-'+new Date().toDateString();const st=JSON.parse(__LS[key]||'{}');
  const L=azkarList(zkMode);
  $('#tab-azkar').innerHTML=`<h2>الأذكار</h2><div class="date">حصّن يومك</div>
 ${zkChips()}
  ${L.map((z,i)=>{const left=Math.max(0,z.n-(st[i]||0));return `<div class="zk ${left===0?'done':''}" data-i="${i}"><div class="tx">${zkText(z)}</div><div class="ft"><span class="src">${z.s}</span><button class="cnt">${ar(left===0?'✓':left)}</button></div></div>`}).join('')}`;
  $$('#tab-azkar .chip').forEach(b=>b.onclick=()=>{zkMode=b.dataset.m;renderAzkar()});
- $$('#tab-azkar .zk').forEach(el=>el.querySelector('.cnt').onclick=()=>{const i=+el.dataset.i,z=L[i];st[i]=Math.min(z.n,(st[i]||0)+1);localStorage[key]=JSON.stringify(st);
+ $$('#tab-azkar .zk').forEach(el=>el.querySelector('.cnt').onclick=()=>{const i=+el.dataset.i,z=L[i];st[i]=Math.min(z.n,(st[i]||0)+1);__LS[key]=JSON.stringify(st);
   if(navigator.vibrate)navigator.vibrate(15);const left=z.n-st[i];el.querySelector('.cnt').textContent=ar(left===0?'✓':left);if(left===0)el.classList.add('done')});
 }
 
@@ -311,8 +311,8 @@ const audio=new Audio();let cur={r:0,s:1},lv='recs';
 function avHTML(x,cls){return `<div class="${cls}${x.img?' has':''}">${x.img?`<img src="${x.img}" alt="">`:(x.name.split(' ')[1]?x.name.split(' ')[1][0]:x.name[0])}</div>`}
 
 /* ---------- قائمتي: قائمة استماع شخصية، محفوظة على الجهاز ---------- */
-function myGet(){try{const a=JSON.parse(localStorage.mylist||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function mySet(a){try{localStorage.mylist=JSON.stringify((a||[]).slice(0,300))}catch(e){}}
+function myGet(){try{const a=JSON.parse(__LS.mylist||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function mySet(a){try{__LS.mylist=JSON.stringify((a||[]).slice(0,300))}catch(e){}}
 function myKey(it){return it.t+'|'+(it.r==null?'':it.r)+'|'+(it.s==null?'':it.s)+'|'+(it.i==null?'':it.i)+'|'+(it.j==null?'':it.j)}
 function myHas(it){const k=myKey(it);return myGet().some(x=>myKey(x)===k)}
 function myToggle(it){
@@ -337,13 +337,13 @@ function myImg(it){
  }
  const r=RECS&&RECS[it.r];return r&&r.img?r.img:'';
 }
-function myPos(){try{const p=JSON.parse(localStorage.mylast||'null');return (p&&p.it)?p:null}catch(e){return null}}
+function myPos(){try{const p=JSON.parse(__LS.mylast||'null');return (p&&p.it)?p:null}catch(e){return null}}
 function mySavePos(it,pos){
  if(!it||!(pos>3))return;
  try{
   const now=Date.now(),p=myPos();
   if(p&&myKey(p.it)===myKey(it)&&now-(p.at||0)<4000)return;
-  localStorage.mylast=JSON.stringify({it:it,pos:Math.round(pos),at:now});
+  __LS.mylast=JSON.stringify({it:it,pos:Math.round(pos),at:now});
  }catch(e){}
 }
 function myCurItem(){return {t:'r',r:cur.r,s:cur.s}}
@@ -460,7 +460,7 @@ function renderPlayerView(){
 
 /* ---------- مؤقت إيقاف التشغيل ---------- */
 const SLEEP_KEY='sleepUntil';
-function sleepUntilMs(){try{return +(localStorage[SLEEP_KEY]||0)}catch(e){return 0}}
+function sleepUntilMs(){try{return +(__LS[SLEEP_KEY]||0)}catch(e){return 0}}
 function sleepLeft(){const u=sleepUntilMs();return u?Math.max(0,Math.round((u-Date.now())/1000)):0}
 function sleepTxt(){const s=sleepLeft();const m=Math.floor(s/60),ss=s%60;return ar(m)+':'+(ss<10?'٠':'')+ar(ss)}
 function mediaSub(){try{return sleepUntilMs()?('مؤقت الإيقاف · '+sleepTxt()):''}catch(e){return ''}}
@@ -476,7 +476,7 @@ function mediaSubTick(){
 }
 function sleepSet(min){
  const ms=Math.round(min*60000);
- try{localStorage[SLEEP_KEY]=String(Date.now()+ms)}catch(e){}
+ try{__LS[SLEEP_KEY]=String(Date.now()+ms)}catch(e){}
  try{if(IS_NATIVE&&NB.sleepTimer)NB.sleepTimer(ms)}catch(e){log('sleep native '+e)}
  if(lv==='player'){try{renderPlayerView()}catch(e){}}
  const w=min<60?(ar(min)+' دقيقة'):(min===60?'ساعة':'ساعتين');
@@ -484,7 +484,7 @@ function sleepSet(min){
  try{updMsg('هيتوقف التشغيل بعد '+w)}catch(e){}
 }
 function sleepClear(){
- try{delete localStorage[SLEEP_KEY]}catch(e){}
+ try{delete __LS[SLEEP_KEY]}catch(e){}
  try{if(IS_NATIVE&&NB.sleepTimer)NB.sleepTimer(0)}catch(e){}
  __subMin=null;
  const b=$('#slpb');if(b){b.dataset.on='0';b.textContent='مؤقت الإيقاف'}
@@ -509,8 +509,8 @@ function sleepTick(){
  if(b){b.dataset.on='1';b.textContent='مؤقت الإيقاف · '+sleepTxt()}
 }
 setInterval(sleepTick,1000);
-function sleepCustomGet(){try{const v=+(localStorage.sleepCustom||0);return (v>=1&&v<=360)?v:0}catch(e){return 0}}
-function sleepCustomSave(m){try{localStorage.sleepCustom=String(m)}catch(e){}}
+function sleepCustomGet(){try{const v=+(__LS.sleepCustom||0);return (v>=1&&v<=360)?v:0}catch(e){return 0}}
+function sleepCustomSave(m){try{__LS.sleepCustom=String(m)}catch(e){}}
 function sleepHourWord(h){return h===1?'ساعة':(h===2?'ساعتين':ar(h)+' ساعات')}
 function sleepMinWord(m){return m===1?'دقيقة':(m===2?'دقيقتين':(m>=3&&m<=10?ar(m)+' دقايق':ar(m)+' دقيقة'))}
 function sleepMinTxt(m){const h=Math.floor(m/60),mm=m%60;if(h&&mm)return sleepHourWord(h)+' و'+sleepMinWord(mm);if(h)return sleepHourWord(h);return sleepMinWord(mm)}
@@ -701,12 +701,12 @@ const BGS=[
  {n:'مئذنة وهلال'},
  {n:'جامع محمد علي من بعيد'}];
 let OPT={adhan:1,bg:1,prespeak:1};
-function loadOpts(){try{if(IS_NATIVE)hasCustom=+NB.customInfo()>0}catch(e){}try{if(IS_NATIVE)OPT=Object.assign(OPT,JSON.parse(NB.getOpts()||'{}'));else OPT=Object.assign(OPT,JSON.parse(localStorage.opts||'{}'))}catch(e){log('opts '+e)}}
-function saveOpt(k,v){OPT[k]=v;try{if(IS_NATIVE)NB.setOpt(k,v);else localStorage.opts=JSON.stringify(OPT)}catch(e){log('saveOpt '+e)}}
+function loadOpts(){try{if(IS_NATIVE)hasCustom=+NB.customInfo()>0}catch(e){}try{if(IS_NATIVE)OPT=Object.assign(OPT,JSON.parse(NB.getOpts()||'{}'));else OPT=Object.assign(OPT,JSON.parse(__LS.opts||'{}'))}catch(e){log('opts '+e)}}
+function saveOpt(k,v){OPT[k]=v;try{if(IS_NATIVE)NB.setOpt(k,v);else __LS.opts=JSON.stringify(OPT)}catch(e){log('saveOpt '+e)}}
 let pvIdx=0,customMsg='',hasCustom=false;
 const SIL_N=['الفجر','الظهر','العصر','المغرب','العشاء'];
-function silGet(){try{if(IS_NATIVE)return JSON.parse(NB.getSilent()||'{}')}catch(e){log('sil '+e)}return {mask:+localStorage.sm||0,until:+localStorage.su||0}}
-function silSet(m,u){try{if(IS_NATIVE){const r=String(NB.setSilent(m,String(u)));if(r.startsWith('error'))log('silent '+r)}else{localStorage.sm=m;localStorage.su=u}}catch(e){log('silent '+e)}}
+function silGet(){try{if(IS_NATIVE)return JSON.parse(NB.getSilent()||'{}')}catch(e){log('sil '+e)}return {mask:+__LS.sm||0,until:+__LS.su||0}}
+function silSet(m,u){try{if(IS_NATIVE){const r=String(NB.setSilent(m,String(u)));if(r.startsWith('error'))log('silent '+r)}else{__LS.sm=m;__LS.su=u}}catch(e){log('silent '+e)}}
 function silHtml(){const s=silGet(),m=s.mask||0,today=(s.until||0)>Date.now();
  return `<h3 class="sh">وضع الصامت (من غير صوت الأذان)</h3><button class="pickb" id="sltd" style="width:100%;background:none">${today?'🔕 الأذان صامت لحد نص الليل · اضغط للإلغاء':'🔔 اكتم صوت الأذان النهاردة كله'}</button>
  <div class="loc" style="margin-top:8px">أو اكتم صلوات معيّنة على طول (بيجيلك إشعار هادي بدون صوت وبدون شاشة الأذان):</div>
@@ -766,8 +766,8 @@ function renderSet(){
  $$('#tab-set .rec').forEach(el=>el.onclick=e=>{const i=+el.dataset.i;if(e.target.classList.contains('pvb')){togglePv(i);return}if(i===5&&!hasCustom){customMsg='اختار ملف الأول';renderSet();return}saveOpt('adhan',i);renderSet()});
  $$('#tab-set .thb').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
  const b12=$('#h12b'),b24=$('#h24b');
- if(b12)b12.onclick=()=>{localStorage.h24='0';afterTimeChange()};
- if(b24)b24.onclick=()=>{localStorage.h24='1';afterTimeChange()};
+ if(b12)b12.onclick=()=>{__LS.h24='0';afterTimeChange()};
+ if(b24)b24.onclick=()=>{__LS.h24='1';afterTimeChange()};
  const adt=$('#aduat');if(adt)adt.onclick=()=>{aduaSet(!aduaOn());renderSet()};
  const adp=$('#aduap');if(adp)adp.onclick=()=>{if(!showAdhanDua('العصر',true))customMsg='الدعاء مش موجود في بيانات التطبيق';renderSet()};
  const adf=$('#aduafl');if(adf)adf.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -780,18 +780,18 @@ function renderSet(){
  const ub=$('#updb');if(ub)ub.onclick=()=>checkUpdate(true);
  silBind();
  nabiBind();
- const msel=$('#meth');if(msel)msel.onchange=()=>{localStorage.method=msel.value;afterTimeChange()};
- $$('#cities .chip').forEach(b=>b.onclick=()=>{const c=CITIES[+b.dataset.c];coords={latitude:c[1],longitude:c[2]};localStorage.coords=JSON.stringify(coords);localStorage.place=c[0];afterTimeChange()});
- const ug=$('#usegps');if(ug)ug.onclick=async()=>{try{await locate();localStorage.place='موقعي (GPS)'}catch(e){log('gps '+e)}afterTimeChange()};
+ const msel=$('#meth');if(msel)msel.onchange=()=>{__LS.method=msel.value;afterTimeChange()};
+ $$('#cities .chip').forEach(b=>b.onclick=()=>{const c=CITIES[+b.dataset.c];coords={latitude:c[1],longitude:c[2]};__LS.coords=JSON.stringify(coords);__LS.place=c[0];afterTimeChange()});
+ const ug=$('#usegps');if(ug)ug.onclick=async()=>{try{await locate();__LS.place='موقعي (GPS)'}catch(e){log('gps '+e)}afterTimeChange()};
  const ms=$('#msave');if(ms)ms.onclick=()=>{const la=parseFloat($('#mlat').value),lo=parseFloat($('#mlon').value);
-  if(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180){coords={latitude:la,longitude:lo};localStorage.coords=JSON.stringify(coords);localStorage.place='إحداثيات يدوية';afterTimeChange()}else{customMsg='الإحداثيات مش صحيحة';renderSet()}};
+  if(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180){coords={latitude:la,longitude:lo};__LS.coords=JSON.stringify(coords);__LS.place='إحداثيات يدوية';afterTimeChange()}else{customMsg='الإحداثيات مش صحيحة';renderSet()}};
  $$('#tab-set .ofb').forEach(b=>b.onclick=()=>{const k=b.dataset.k,o=offs();setOff(k,(+o[k]||0)+(+b.dataset.d));afterTimeChange()});
  $$('#tab-set .iqb').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=iqCfg();setIq(k,Math.max(0,Math.min(60,(+c[k]||0)+(+b.dataset.d))));setIq('on',1);afterTimeChange()});
  const iqo=$('#iqon');if(iqo)iqo.onclick=()=>{const c=iqCfg();const on=c.on?0:1;setIq('on',on);
   if(on){let any=false;OFFK.forEach(k=>{if(+c[k])any=true});if(!any){const d={Fajr:20,Dhuhr:15,Asr:15,Maghrib:10,Isha:15};OFFK.forEach(k=>setIq(k,d[k]))}}
   afterTimeChange()};
  $('#prsp').onclick=()=>{OPT.prespeak=OPT.prespeak?0:1;try{if(IS_NATIVE)NB.setOpt('prespeak',OPT.prespeak)}catch(e){log('prsp '+e)}renderSet()};
- $('#pre').onclick=()=>{localStorage.pre=preOn()?'0':'1';scheduleAll();renderSet()};$('#pret').onclick=()=>{try{if(IS_NATIVE)NB.testPre('الظهر')}catch(e){log('testPre '+e)}};
+ $('#pre').onclick=()=>{__LS.pre=preOn()?'0':'1';scheduleAll();renderSet()};$('#pret').onclick=()=>{try{if(IS_NATIVE)NB.testPre('الظهر')}catch(e){log('testPre '+e)}};
  const wt=$('#wirdtog');if(wt)wt.onclick=()=>{const c=wirdCfg();setWirdCfg('on',c.on?0:1);renderSet()};
  const wti=$('#wirdtime');if(wti)wti.onchange=()=>{setWirdCfg('time',wti.value||'21:00');renderSet()};
  const wtt=$('#wirdtest');if(wtt)wtt.onclick=()=>{try{if(IS_NATIVE){const r=String(NB.testWird?NB.testWird(wirdBody()):'error:soon');if(r.startsWith('error')){customMsg='الإشعار التجريبي متاح على التطبيق بس';renderSet()}}else{customMsg='الإشعار التجريبي متاح على التطبيق بس';renderSet()}}catch(e){log('testWird '+e)}};
@@ -908,7 +908,7 @@ function paintPhones(n){
 /* بيقرا الرقم الحي من نفس العدّاد اللي التطبيق بيبعتله، وبيحفظه 6 ساعات.
    لو النت وقع بيرجع لآخر رقم شافه الجهاز وقت التثبيت. */
 async function loadPhones(){
- const c=+localStorage.phN||0,at=+(localStorage.phAt||0);
+ const c=+__LS.phN||0,at=+(__LS.phAt||0);
  if(c>0)paintPhones(c);
  if(c>0&&Date.now()-at<21600000)return;
  try{
@@ -918,14 +918,14 @@ async function loadPhones(){
   if(tid)clearTimeout(tid);
   if(!r.ok)throw new Error('HTTP '+r.status);
   const j=await r.json();const n=+((j&&j.value)||0);
-  if(n>0){localStorage.phN=String(n);localStorage.phAt=String(Date.now());paintPhones(n)}
+  if(n>0){__LS.phN=String(n);__LS.phAt=String(Date.now());paintPhones(n)}
  }catch(e){
   log('phones '+e);
-  try{if(!(+localStorage.phN>0)&&IS_NATIVE&&NB.phonesCount){const n=+NB.phonesCount()||0;if(n>0)paintPhones(n)}}catch(e2){}
+  try{if(!(+__LS.phN>0)&&IS_NATIVE&&NB.phonesCount){const n=+NB.phonesCount()||0;if(n>0)paintPhones(n)}}catch(e2){}
  }
 }
 async function loadDlCount(){
- const n0=+localStorage.dlN||0,at=+(localStorage.dlAt||0);
+ const n0=+__LS.dlN||0,at=+(__LS.dlAt||0);
  if(n0&&Date.now()-at<21600000){paintDl(n0);return}
  try{
   const r=await fetch(DL_URL,{cache:'no-store'});
@@ -933,7 +933,7 @@ async function loadDlCount(){
   const j=await r.json();
   if(!Array.isArray(j))throw new Error('bad file');
   const n=j.reduce((a,x)=>a+((x&&x.assets)||[]).reduce((b,as)=>b+(+as.download_count||0),0),0);
-  localStorage.dlN=String(n);localStorage.dlAt=String(Date.now());paintDl(n);
+  __LS.dlN=String(n);__LS.dlAt=String(Date.now());paintDl(n);
  }catch(e){log('dl count '+e);if(n0)paintDl(n0)}
 }
 
@@ -942,8 +942,8 @@ const UPDATE_URL='https://raw.githubusercontent.com/ahogroup253/dalil-salatak/ma
 const APP_CODE=43,APP_NAME='3.31';
 function curVer(){try{if(IS_NATIVE){const v=JSON.parse(NB.appVersion());if(v&&v.code)return{code:+v.code,name:String(v.name||'')}}}catch(e){log('ver '+e)}return{code:APP_CODE,name:APP_NAME}}
 function updMsg(t){let m=$('#updmsg');if(!m){m=document.createElement('div');m.id='updmsg';m.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:200;background:var(--toastBg);color:var(--toastTx);font:13px Cairo,sans-serif;padding:9px 15px;border-radius:11px;border:1px solid var(--toastBd);direction:rtl;max-width:90%;text-align:center';document.body.appendChild(m)}m.textContent=t;m.style.display=t?'block':'none';if(m._h)clearTimeout(m._h);if(t)m._h=setTimeout(function(){m.style.display='none'},4200)}
-function updState(){try{const s=JSON.parse(localStorage.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
-function setUpdState(j){try{if(j)localStorage.updAvail=JSON.stringify({code:+j.code,name:j.name||'',url:j.url||'',notes:j.notes||''});else localStorage.removeItem('updAvail')}catch(e){}try{paintUpdBar()}catch(e){}}
+function updState(){try{const s=JSON.parse(__LS.updAvail||'null');return (s&&s.code)?s:null}catch(e){return null}}
+function setUpdState(j){try{if(j)__LS.updAvail=JSON.stringify({code:+j.code,name:j.name||'',url:j.url||'',notes:j.notes||''});else __LS.removeItem('updAvail')}catch(e){}try{paintUpdBar()}catch(e){}}
 function paintUpdBar(){
  const el=$('#updbar');if(!el)return;
  const s=updState(),cur=curVer();
@@ -967,7 +967,7 @@ async function checkUpdate(manual){
   const j=await r.json();
   const cur=curVer();
   if(!j||!j.code)throw new Error('bad file');
-  localStorage.updChk=String(Date.now());
+  __LS.updChk=String(Date.now());
   if(+j.code>cur.code){setUpdState(j);updMsg('');if(manual)showUpdate(j,cur)}
   else{setUpdState(null);updMsg(manual?'انت على أحدث نسخة ('+cur.name+') ✓':'')}
  }catch(e){log('update check '+e);if(manual)updMsg('مقدرناش نتأكد من التحديث دلوقتي. اتأكد من النت وجرب تاني.')}
@@ -1090,17 +1090,17 @@ window.addEventListener('error',e=>banner(e.message));window.addEventListener('u
 async function startApp(){
  $('#app').classList.remove('hidden');
  if(started){renderPrayer();try{if(Date.now()-__lastNativeTab>3000)homeReset()}catch(e){log('home '+e)}try{adhanDuaCheck()}catch(e){}return}started=true;
- try{if(!localStorage.tourDone)setTimeout(()=>{try{startTour()}catch(e){log('tour '+e)}},1600)}catch(e){log('tour '+e)}
+ try{if(!__LS.tourDone)setTimeout(()=>{try{startTour()}catch(e){log('tour '+e)}},1600)}catch(e){log('tour '+e)}
  QURAN=window.QURAN_DATA;RECS=window.RECS_DATA;
  try{wireMini();paintMini()}catch(e){log('mini '+e)}
  if(!QURAN||!RECS)log('data missing: quran='+!!QURAN+' recs='+!!RECS);
  safe('prayer',renderPrayer);safe('azkar',renderAzkar);safe('quran',renderQuran);safe('listen',renderListen);safe('more',renderMore);loadOpts();safe('set',renderSet);safe('help',renderHelp);
  try{promoMaybeShow()}catch(e){log('promo '+e)}
  if(IS_NATIVE){try{await locate();safe('prayer',renderPrayer);scheduleAll()}catch(e){log('post-start '+e)}
-  try{const last=+(localStorage.updChk||0);if(Date.now()-last>180000)setTimeout(()=>checkUpdate(false),1200)}catch(e){log('upd auto '+e)}
+  try{const last=+(__LS.updChk||0);if(Date.now()-last>180000)setTimeout(()=>checkUpdate(false),1200)}catch(e){log('upd auto '+e)}
   try{setTimeout(()=>loadDlCount(),1200)}catch(e){log('dl start '+e)}}
 }
-document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&IS_NATIVE&&Date.now()-(+localStorage.updChk||0)>180000)checkUpdate(false)}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&IS_NATIVE&&Date.now()-(+__LS.updChk||0)>180000)checkUpdate(false)}catch(e){}});
 applyTheme();
 gateCheck();
 if(IS_NATIVE){gateCheck()}else{const _g=$('#gate');if(_g)_g.classList.add('hidden');startApp()}

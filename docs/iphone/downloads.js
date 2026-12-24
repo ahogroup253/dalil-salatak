@@ -3,8 +3,8 @@ const DLS={};          // url -> bytes (native HEAD cache)
 let DLIX=null,DLT=0;   // [{k,size,path}] files that exist now
 let DLJOBS={};         // key -> job from native status
 let DLTIMER=null;
-const dlWifiOn=()=>localStorage.dlwifi!=='0';
-function dlSetWifi(v){localStorage.dlwifi=v?'1':'0'}
+const dlWifiOn=()=>__LS.dlwifi!=='0';
+function dlSetWifi(v){__LS.dlwifi=v?'1':'0'}
 function dlSlug(ri){try{const m=/audio\/([^\/]+)\/([^\/]+)\//.exec(RECS[ri].server||'');return m?(m[1]+'_'+m[2]):('r'+ri)}catch(e){return 'r'+ri}}
 function dlKey(ri,n){return dlSlug(ri)+'_'+n}
 function dlUrl(ri,n){try{return RECS[ri].server+String(n).padStart(3,'0')+'.mp3'}catch(e){return ''}}

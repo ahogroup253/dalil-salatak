@@ -1,6 +1,6 @@
 /* دليل صلاتك — إضافات نسخة الويب (PWA) — متوافقة مع 3.37 */
 (function(){
-  try { if (!localStorage.tourDone) localStorage.tourDone = '1'; } catch (e) {}
+  try { if (!__LS.tourDone) __LS.tourDone = '1'; } catch (e) {}
   const SITE_URL = 'https://ahogroup253.github.io/dalil-salatak/iphone/';
   window.__SITE_URL = SITE_URL;
 
@@ -10,8 +10,8 @@
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
   const LS = {
-    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+    get: k => { try { return __LS.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { __LS.setItem(k, v); } catch (e) {} }
   };
 
   function mk(tag, cls, html) {
@@ -214,7 +214,7 @@
 
   /* ---------- شاشة الأذان ---------- */
   const PN_W = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
-  function opts() { try { return JSON.parse(localStorage.opts || '{}') || {}; } catch (e) { return {}; } }
+  function opts() { try { return JSON.parse(__LS.opts || '{}') || {}; } catch (e) { return {}; } }
   let adhanAudio = null;
   function showAdhan(name, key) {
     if (document.querySelector('.adhanov')) return;

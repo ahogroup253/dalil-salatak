@@ -25,10 +25,10 @@ function esc2(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,
 
 /* ---------- reading text size ---------- */
 const QFS_KEY='qfs',QFS_L=[1,1.2,1.45,1.7],QFS_N=['عادي','كبير','أكبر','ضخم'];
-function qfsGet(){const v=+(localStorage.getItem(QFS_KEY)||0);return QFS_L.indexOf(v)>=0?v:1.2}
+function qfsGet(){const v=+(__LS.getItem(QFS_KEY)||0);return QFS_L.indexOf(v)>=0?v:1.2}
 function qfsApply(){try{document.documentElement.style.setProperty('--qfs',String(qfsGet()))}catch(e){}
  try{const t=$('#mptxt');if(t&&typeof MP!=='undefined'&&MP.open&&typeof mpFit==='function')mpFit()}catch(e){}}
-function qfsSet(v){try{localStorage.setItem(QFS_KEY,String(v))}catch(e){}qfsApply()}
+function qfsSet(v){try{__LS.setItem(QFS_KEY,String(v))}catch(e){}qfsApply()}
 function qfsSheet(){
  let m=$('#qfsheet');if(!m){m=document.createElement('div');m.id='qfsheet';m.className='asheet';document.body.appendChild(m)}
  const cur=qfsGet();
@@ -42,8 +42,8 @@ function qfsSheet(){
 }
 try{qfsApply()}catch(e){}
 
-function bmAll(){try{const a=JSON.parse(localStorage[BMS]||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function bmSave(a){try{localStorage[BMS]=JSON.stringify(a)}catch(e){}}
+function bmAll(){try{const a=JSON.parse(__LS[BMS]||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function bmSave(a){try{__LS[BMS]=JSON.stringify(a)}catch(e){}}
 function bmFind(s,a){return bmAll().find(x=>x.s===s&&x.a===a)||null}
 function bmAdd(s,a,name){if(bmFind(s,a))return false;const all=bmAll();
  all.unshift({id:'b'+Date.now().toString(36)+Math.floor(Math.random()*900+100),s:s,a:a,name:(name||'').trim()||('سورة '+snm(s)+' · آية '+ar(a)),at:new Date().toISOString()});
@@ -51,7 +51,7 @@ function bmAdd(s,a,name){if(bmFind(s,a))return false;const all=bmAll();
 function bmRemove(s,a){const all=bmAll();const i=all.findIndex(x=>x.s===s&&x.a===a);if(i<0)return false;all.splice(i,1);bmSave(all);return true}
 function bmDel(id){bmSave(bmAll().filter(x=>x.id!==id))}
 function bmDate(iso){try{return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(new Date(iso))}catch(e){return ''}}
-function migrateBm(){try{if(bmAll().length)return;const o=JSON.parse(localStorage.bookmark||'null');if(o&&o.s&&o.a)bmSave([{id:'b0',s:o.s,a:o.a,name:'سورة '+snm(o.s)+' · آية '+ar(o.a),at:new Date().toISOString()}])}catch(e){}}
+function migrateBm(){try{if(bmAll().length)return;const o=JSON.parse(__LS.bookmark||'null');if(o&&o.s&&o.a)bmSave([{id:'b0',s:o.s,a:o.a,name:'سورة '+snm(o.s)+' · آية '+ar(o.a),at:new Date().toISOString()}])}catch(e){}}
 function paintBmCount(){const b=$('#bmopen');if(b)b.textContent='علاماتي'+(bmAll().length?' ('+ar(bmAll().length)+')':'')}
 
 /* reader wiring: tap ayah = bookmark, tap ayah number = ayah sheet */
@@ -61,7 +61,7 @@ function wireBookmarks(n){
   const i=+sp.dataset.i+1;
   sp.classList.toggle('bm',!!list.find(b=>b.s===n&&b.a===i));
   sp.onclick=e=>{if(e.target&&e.target.classList&&e.target.classList.contains('ayn'))return;
-   localStorage.bookmark=JSON.stringify({s:n,a:i});
+   __LS.bookmark=JSON.stringify({s:n,a:i});
    if(bmFind(n,i)){bmRemove(n,i);sp.classList.remove('bm')}else{bmAdd(n,i);sp.classList.add('bm')}
    try{bmBanner();paintBmCount()}catch(err){}};
  });
@@ -133,7 +133,7 @@ function rpUrl(s,a){const f=ayahFolder(cur.r)||AFALL;
  return 'https://everyayah.com/data/'+f+'/'+String(s).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3'}
 function showRepeat(n,i){
  const box=$('#asbody');if(!box)return;
- const cnt=(+localStorage.rpc||3),max=QURAN[n-1].a.length;
+ const cnt=(+__LS.rpc||3),max=QURAN[n-1].a.length;
  const f=ayahFolder(cur.r);
  box.innerHTML='<div class="tfh">تكرار للتحفيظ</div>'+
   '<div class="rprow"><span class="rpl">عدد المرات</span><div class="chips rpc" id="rpc">'+[3,5,10,0].map(c=>'<button class="chip '+(cnt===c?'on':'')+'" data-c="'+c+'">'+(c?ar(c):'∞')+'</button>').join('')+'</div></div>'+
@@ -141,12 +141,12 @@ function showRepeat(n,i){
   '<span class="rpl">لآية</span><input id="rpt" class="rpin" type="number" inputmode="numeric" min="1" max="'+max+'" value="'+i+'"></div>'+
   '<div class="tfs">'+(f?'تلاوة الآيات: '+esc2(RECS[cur.r].name):'القارئ الحالي مالوش تسجيل آية بآية، فهنكرر بصوت المنشاوي (مرتل)')+'</div>'+
   '<button class="conf" id="rpgo" style="width:100%;margin-top:8px">ابدأ التكرار</button>';
- $$('#asbody #rpc .chip').forEach(b=>b.onclick=()=>{localStorage.rpc=b.dataset.c;$$('#asbody #rpc .chip').forEach(x=>x.classList.toggle('on',x===b))});
+ $$('#asbody #rpc .chip').forEach(b=>b.onclick=()=>{__LS.rpc=b.dataset.c;$$('#asbody #rpc .chip').forEach(x=>x.classList.toggle('on',x===b))});
  $('#rpgo').onclick=()=>{
   let a1=Math.max(1,Math.min(max,parseInt($('#rpf').value,10)||i));
   let a2=Math.max(1,Math.min(max,parseInt($('#rpt').value,10)||a1));
   if(a2<a1){const t=a1;a1=a2;a2=t}
-  localStorage.rpto=String(a2);
+  __LS.rpto=String(a2);
   closeSheet();rpStart(n,a1,a2,cnt);
  };
 }
@@ -235,7 +235,7 @@ function mpPageVerses(p){const st=gi(PAGES[p-1][0],PAGES[p-1][1]),en=p<604?gi(PA
 function mpPageOf(s,a){const g=gi(s,a);let p=1;for(let i=1;i<604;i++)if(gi(PAGES[i][0],PAGES[i][1])<=g)p=i+1;return p}
 function mpJuz(p){const g=gi(PAGES[p-1][0],PAGES[p-1][1]);let j=1;for(let i=1;i<30;i++)if(gi(JUZS[i][0],JUZS[i][1])<=g)j=i+1;return j}
 let MP={p:1,open:false};
-function mpBms(){try{return JSON.parse(localStorage.getItem(MPB)||'[]')}catch(e){return[]}}
+function mpBms(){try{return JSON.parse(__LS.getItem(MPB)||'[]')}catch(e){return[]}}
 function mpMark(){
  let el=$('#mpage');
  if(!el){el=document.createElement('div');el.id='mpage';el.className='mpage';
@@ -263,7 +263,7 @@ function mpMark(){
  }
  return el}
 function pgCards(){
- let h='';const last=+localStorage.getItem(MPL)||1;
+ let h='';const last=+__LS.getItem(MPL)||1;
  for(let p=1;p<=604;p++){const v=mpPageVerses(p);let sx=v[0][0];
   for(let i=0;i<v.length;i++){if(v[i][1]===1){sx=v[i][0];break}}
   const ty=(window.SURA_TYPES&&SURA_TYPES[sx-1]==='د')?'مدنية':'مكية';
@@ -306,13 +306,13 @@ function mpGo(p,dir){
  setTimeout(mpFit,60);setTimeout(mpFit,350);setTimeout(mpFit,1200);
  $('#mpbody').scrollTop=0;
  $('#mp-bm').classList.toggle('on',mpBms().indexOf(p)>=0);
- try{localStorage.setItem(MPL,p)}catch(e){}
+ try{__LS.setItem(MPL,p)}catch(e){}
  if(dir){const _tt=$('#mptxt');if(_tt){_tt.classList.remove('anim-next','anim-prev');void _tt.offsetWidth;_tt.classList.add(dir==='next'?'anim-next':'anim-prev')}}
 }
 function openSurahPages(n){const p1=mpPageOf(n,1),p2=mpPageOf(n,QURAN_DATA[n-1].a.length);MP.range=[p1,p2];openMushaf(p1,1)}
-function openMushaf(p,keepRange){if(!keepRange)MP.range=null;MP.open=true;mpMark().classList.add('open');mpGo(p||+localStorage.getItem(MPL)||1)}
+function openMushaf(p,keepRange){if(!keepRange)MP.range=null;MP.open=true;mpMark().classList.add('open');mpGo(p||+__LS.getItem(MPL)||1)}
 function mpClose(){const el=$('#mpage');if(el)el.classList.remove('open');MP.open=false;try{renderQuran()}catch(e){}}
-function mpToggleBm(){const l=mpBms();const i=l.indexOf(MP.p);if(i<0)l.push(MP.p);else l.splice(i,1);try{localStorage.setItem(MPB,JSON.stringify(l))}catch(e){}mpGo(MP.p)}
+function mpToggleBm(){const l=mpBms();const i=l.indexOf(MP.p);if(i<0)l.push(MP.p);else l.splice(i,1);try{__LS.setItem(MPB,JSON.stringify(l))}catch(e){}mpGo(MP.p)}
 function mpSheet(html){const s=$('#mpsheet');s.innerHTML=html;s.classList.add('open')}
 function mpSheetClose(){const s=$('#mpsheet');if(s)s.classList.remove('open')}
 function mpSheetSurahs(){

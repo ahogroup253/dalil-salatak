@@ -34,13 +34,13 @@ function imgAll(){
 function imgById(id){return imgAll().find(c=>c.id===id)||null}
 function imgCat(cat){return imgAll().filter(c=>c.cat===cat)}
 function imgRecent(){
- let r=[];try{r=JSON.parse(localStorage.imgrec||'[]')}catch(e){r=[]}
+ let r=[];try{r=JSON.parse(__LS.imgrec||'[]')}catch(e){r=[]}
  const ids=r.concat(IMG_HOME),out=[];
  ids.forEach(id=>{if(out.length>=6||out.some(x=>x.id===id))return;const c=imgById(id);if(c)out.push(c)});
  return out;
 }
 function imgTouch(id){
- let r=[];try{r=JSON.parse(localStorage.imgrec||'[]')}catch(e){r=[]}
+ let r=[];try{r=JSON.parse(__LS.imgrec||'[]')}catch(e){r=[]}
  r=[id].concat(r.filter(x=>x!==id)).slice(0,12);
- try{localStorage.imgrec=JSON.stringify(r)}catch(e){}
+ try{__LS.imgrec=JSON.stringify(r)}catch(e){}
 }

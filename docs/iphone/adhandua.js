@@ -1,13 +1,13 @@
 /* ---------- dua after the adhan ---------- */
-function aduaOn(){return localStorage.adua!=='0'}
-function aduaSet(v){localStorage.adua=v?'1':'0'}
+function aduaOn(){return __LS.adua!=='0'}
+function aduaSet(v){__LS.adua=v?'1':'0'}
 function aduaData(){
  try{const L=(window.DUAS&&DUAS.daily)||[];for(const x of L){if(x&&x.t==='دعاء بعد الأذان')return x}}catch(e){}
  return null;
 }
 function aduaKey(n){return 'aduad_'+n+'_'+new Date().toDateString()}
-function aduaDismissed(n){try{return localStorage[aduaKey(n)]==='1'}catch(e){return false}}
-function aduaDismiss(n){try{localStorage[aduaKey(n)]='1'}catch(e){}}
+function aduaDismissed(n){try{return __LS[aduaKey(n)]==='1'}catch(e){return false}}
+function aduaDismiss(n){try{__LS[aduaKey(n)]='1'}catch(e){}}
 const ADUA_SRC={"رواه أبو داود (٥٢٩) والترمذي (٢١١) والنسائي (٢: ٢٦) وابن ماجه (٧٢٢)":"رواه أبو داود (٥٢٩) والترمذي (٢١١) والنسائي (٢: ٢٦) وابن ماجه (٧٢٢)"};
 function aduaSrcText(s){try{return ADUA_SRC[s]||s}catch(e){return s}}
 let aduaAudio=null;

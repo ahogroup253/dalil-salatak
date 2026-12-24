@@ -1,7 +1,7 @@
 /* بوابة المصادر: بتفشّل البناء لو أي كارت ناقص مصدره أو النص مش موجود في الملف */
 const fs=require('fs'),path=require('path');
 const dir=__dirname;
-global.window=global;global.localStorage={getItem:()=>null,setItem:()=>{}};
+global.window=global;global.__LS={getItem:()=>null,setItem:()=>{}};
 const B=JSON.parse(fs.readFileSync(path.join(dir,'hadith/bukhari.json'),'utf8'));
 const M=JSON.parse(fs.readFileSync(path.join(dir,'hadith/muslim.json'),'utf8'));
 global.HADITH_BUKHARI=B;global.HADITH_MUSLIM=M;
