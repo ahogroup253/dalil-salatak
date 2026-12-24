@@ -43,6 +43,7 @@ function ask(id){
  setTimeout(gateCheck,500);
 }
 function gateCheck(){
+ if(!IS_NATIVE){const _g=$('#gate');if(_g)_g.classList.add('hidden');try{$('#app').classList.remove('hidden')}catch(e){};if(!started)startApp();return}
  const ok=renderGate();
  if(ok){$('#gate').classList.add('hidden');startApp()}else{$('#gate').classList.remove('hidden');$('#app').classList.add('hidden')}
 }
