@@ -1,4 +1,4 @@
-/* دليل صلاتك — إضافات نسخة الويب (PWA) — متوافقة مع 3.37 */
+/* دليل صلاتك — إضافات نسخة الويب (PWA) — متوافقة مع 3.38 */
 (function(){
   try { if (!__LS.tourDone) __LS.tourDone = '1'; } catch (e) {}
   const SITE_URL = 'https://ahogroup253.github.io/dalil-salatak/iphone/';
@@ -181,7 +181,7 @@
     const tab = document.getElementById('tab-about');
     if (!tab || tab.querySelector('.wabout')) return;
     if (!tab.querySelector('h2')) return;
-    const d = mk('div', 'date wabout', 'نسخة الويب — مطابقة لتطبيق الأندرويد 3.37');
+    const d = mk('div', 'date wabout', 'نسخة الويب — مطابقة لتطبيق الأندرويد 3.38');
     d.style.marginTop = '10px';
     tab.appendChild(d);
   }

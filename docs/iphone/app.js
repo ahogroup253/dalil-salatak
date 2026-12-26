@@ -67,7 +67,35 @@ function clk(h,mn){h=((h%24)+24)%24;mn=((mn%60)+60)%60;const mm=(mn<10?'0':'')+m
  let hh=h%12;if(hh===0)hh=12;return hh+':'+mm+(h<12?' صباح':' مساء')}
 const fmt=d=>clk(d.getHours(),d.getMinutes());
 function latn(s){return String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
-function hijri(){try{return latn(new Intl.DateTimeFormat('ar-EG-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(new Date()).replace('الأخرة','الآخرة'))}catch(e){return''}}
+function hijri(){try{return latn(new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date()).replace('الأخرة','الآخرة'))}catch(e){return''}}
+/* ---------- Ramadan ---------- */
+/* ١ رمضان ١٤٤٨ — ٨ فبراير ٢٠٢٧. لو دار الإفتاء أعلنت يوم تاني، الرقم ده هو اللي بيتغير. */
+const RAMADAN_START=[2027,2,8],RAMADAN_DAYS=29,RAMADAN_LEAD=5,JUZ_TOTAL=30;
+function ramadanStart(){return new Date(RAMADAN_START[0],RAMADAN_START[1]-1,RAMADAN_START[2],0,0,0,0)}
+function ramadanWindow(){const s=ramadanStart();return {from:new Date(s.getTime()-RAMADAN_LEAD*864e5),to:new Date(s.getTime()+RAMADAN_DAYS*864e5),s:s}}
+function ramadanOn(){const v=__LS.rmd;if(v==='1')return true;if(v==='0')return false;const w=ramadanWindow(),n=new Date();return n>=w.from&&n<w.to}
+function ramLeft(){const ms=ramadanStart()-new Date();if(!(ms>0))return null;const td=Math.floor(ms/864e5),mo=Math.floor(td/30),r1=td-mo*30,wk=Math.floor(r1/7),dy=r1%7;
+ return {mo:mo,wk:wk,dy:dy,h:Math.floor(ms%864e5/36e5),mi:Math.floor(ms%36e5/6e4)}}
+function arPlural(n,one,two,few,many){n=+n;if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return few;return many}
+function durAr(ms){const t=Math.max(0,Math.round(ms/60000)),h=Math.floor(t/60),m=t%60;
+ let s='باقي ';
+ if(h)s+=ar(h)+' '+arPlural(h,'ساعة','ساعتين','ساعات','ساعة');
+ if(m)s+=(h?' و':'')+ar(m)+' '+arPlural(m,'دقيقة','دقيقتين','دقائق','دقيقة');
+ return s||'باقي دقيقة'}
+function nextFajr(){const now=new Date(),t=times(now);if(t.fajr>now)return t.fajr;return times(new Date(now.getTime()+864e5)).fajr}
+function hijriShort(ymd,withYear){try{const p=String(ymd).split('-').map(Number);const o={day:'numeric',month:'long'};if(withYear)o.year='numeric';
+ return ar(latn(new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',o).format(new Date(p[0],p[1]-1,p[2]))).replace(' هـ',''))}catch(e){return''}}
+function ramadanCardHtml(){const l=ramLeft();if(!l)return '';if(l.mo>0)return '';
+ const U=[[l.wk,'أسبوع'],[l.dy,'يوم'],[l.h,'ساعة'],[l.mi,'دقيقة']].filter(x=>x[0]>0);
+ const u=(v,n)=>`<div class="ub"><b id="${n}">${ar(v)}</b><span>${n==='rmW'?'أسبوع':n==='rmD'?'يوم':n==='rmH'?'ساعة':'دقيقة'}</span></div>`;
+ const row=[l.wk>0?u(l.wk,'rmW'):'',l.dy>0?u(l.dy,'rmD'):'',l.h>0?u(l.h,'rmH'):'',l.mi>0?u(l.mi,'rmI'):''].join('');
+ return `<div class="ramc"><div class="rt">باقي على رمضان</div><div class="rg">${hijriShort(RAMADAN_START[0]+'-'+String(RAMADAN_START[1]).padStart(2,'0')+'-'+String(RAMADAN_START[2]).padStart(2,'0'),1)}</div><div class="ru">${row||u(l.mi,'rmI')}</div></div>`}
+function suhoorHtml(){const t=times(),f=nextFajr();return `<div class="suh"><div><div class="sl">السحور</div><div class="ss">الفجر ${fmt(f)}</div></div><div class="sr" id="suhleft">${durAr(f-new Date())}</div></div>`}
+function khRamHtml(){
+ const k=khGet();
+ if(!k)return `<div class="pkhstrip"><div><div class="kt">خطة الختمة</div><div class="ks">اقرأ القرآن في 30 أو 60 يوم، والتطبيق يقسّم لك الورد</div></div><button id="khopen">اعمل خطة</button></div>`;
+ const juz=Math.min(JUZ_TOTAL,Math.floor(k.cursor*JUZ_TOTAL/Q_TOT)),left=JUZ_TOTAL-juz,pct=Math.round(juz/JUZ_TOTAL*100);
+ return `<div class="khram" id="khopen"><div class="kt">خطة الختمة</div><div class="ks">${ar(juz)} أجزاء من ${ar(JUZ_TOTAL)} · باقي ${ar(left)} جزء</div><div class="khbar"><i style="width:${pct}%"></i></div><div class="khrow"><span>بدأت ${hijriShort(k.start)}</span><span>${ar(pct)}٪</span></div></div>`}
 function nextPrayer(){
  const now=new Date(),t=times(now);
  for(const [k,n] of PN){if(k!=='Sunrise'&&t[k.toLowerCase()]>now)return{k,n,d:t[k.toLowerCase()]}}
@@ -89,13 +117,21 @@ function renderPrayer(){
   if(!k) khtml=`<div class="pkhstrip"><div><div class="kt">خطة الختمة</div><div class="ks">اقرأ القرآن في 30 أو 60 يوم، والتطبيق يقسّم لك الورد</div></div><button id="khopen">اعمل خطة</button></div>`;
   else{const s=khStats(),kt=khToday();khtml=`<div class="pkhstrip"><div><div class="kt">ورد الختمة النهاردة${khDoneToday()?' ✓':''}</div><div class="ks">${khRange(kt)} · فاضل ${ar(kt.left)} آية · ${ar(s.pct)}٪</div></div><button id="khopen">${khDoneToday()?'تم':'افتح'}</button></div>`}
  }catch(e){}
+ const rmd=ramadanOn();
+ if(rmd){try{khtml=''}catch(e){}}
+ const rmdIf=(()=>{try{return rmd&&new Date()<t.maghrib}catch(e){return false}})();
+ const hLbl=rmdIf?'باقي على الإفطار':'الصلاة القادمة',hNm=rmdIf?'المغرب':nx.n,hTm=fmt(rmdIf?t.maghrib:nx.d);
+ let rmdTop='';
+ if(rmd){try{rmdTop=suhoorHtml()+khRamHtml()}catch(e){log('ramadan '+e)}}
+ else{try{rmdTop=ramadanCardHtml()}catch(e){log('ramadan card '+e)}}
  const qsRow=[['qibla','القبلة'],['tasbih','السبحة'],['azkar','الأذكار'],['listen','القراء']]
   .map(([k,n])=>'<button class="qs" data-go="'+k+'"><span class="qi">'+(IC[k]||IC['names'])+'</span><b>'+n+'</b></button>').join('');
  $('#tab-prayer').innerHTML=`<div class="phd"><div class="phdtop"><button id="homegear" class="hgear"><svg viewBox="0 0 24 24" width="20" height="20" fill="url(#gg)"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.13.55-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.74 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.39 1.05.7 1.62.94l.36 2.54c.03.24.25.42.5.42h3.84c.25 0 .47-.18.5-.42l.36-2.54c.58-.24 1.13-.55 1.62-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg></button><h2>دليل صلاتك</h2>
   <div class="phdpill" id="hdpill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f3dc8a" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg> <span>${placeName()}</span></div></div><div class="date phddate">${dt} · ${hijri()}</div>
  <div id="updbar" style="display:none"></div>
- <div class="hero arch" style="margin-top:14px"><div class="archstars"><span>✦</span><span>✦</span><span>✦</span></div><div class="lbl">الصلاة القادمة</div><div class="nm">${nx.n}</div><div class="cd" id="cd">--:--:--</div><div class="tm">${fmt(nx.d)}</div></div>
-  <div class="qsrow">${qsRow}</div>
+ <div class="hero arch" style="margin-top:14px"><div class="archstars"><span>✦</span><span>✦</span><span>✦</span></div><div class="lbl">${hLbl}</div><div class="nm">${hNm}</div><div class="cd" id="cd">--:--:--</div><div class="tm">${hTm}</div></div>
+  ${rmdTop}
+ <div class="qsrow">${qsRow}</div>
  <div class="ppcards">${chips}</div>
  <div class="pcap" id="hpmtime">الشروق ${fmt(t.sunrise)} · الطريقة: ${methodName()}<span id="phc"></span></div>
  <div class="phline">الأذان يفتح الشاشة لوحده · تنبيه قبلها 15 د</div>
@@ -118,8 +154,15 @@ function renderPrayer(){
  const hm=$('#hpmtime');if(hm)hm.onclick=()=>goTab('mtime');
  $$('#tab-prayer .pface').forEach(el=>el.onclick=()=>{const i=+el.dataset.ri;if(!(i>=0))return;ST=[{k:'tab',t:'listen'},{k:'grid',r:i}];lv='grid';renderTop();ensureSentinel()});
 }
-function tick(){if(window.__lym===undefined)window.__lym=ymdNum();if(ymdNum()!==window.__lym){window.__lym=ymdNum();try{renderPrayer()}catch(e){}return}const el=$('#cd');if(!el)return;const nx=nextPrayer(),s=Math.max(0,Math.floor((nx.d-new Date())/1000));
- const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;el.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');if(s===0)renderPrayer()}
+function cdTarget(){try{if(ramadanOn()){const t=times(),n=new Date();if(n<t.maghrib)return t.maghrib}}catch(e){}return nextPrayer().d}
+function ramTick(){try{const l=ramLeft();if(l){const set=(id,v)=>{const e=$('#'+id);if(e){const t=ar(v);if(e.textContent!==t)e.textContent=t}};
+ set('rmM',l.mo);set('rmW',l.wk);set('rmD',l.dy);set('rmH',l.h);set('rmI',l.mi)}
+ const s=$('#suhleft');if(s){const t=durAr(nextFajr()-new Date());if(s.textContent!==t)s.textContent=t}}catch(e){}}
+function tick(){if(window.__lym===undefined)window.__lym=ymdNum();if(ymdNum()!==window.__lym){window.__lym=ymdNum();try{renderPrayer()}catch(e){}return}
+ const el=$('#cd');
+ if(el){const s=Math.max(0,Math.floor((cdTarget()-new Date())/1000));
+  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;el.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');if(s===0){renderPrayer();return}}
+ ramTick()}
 setInterval(tick,1000);
 
 /* ---------- appearance: day / night / system ---------- */
@@ -738,6 +781,7 @@ function setExtraHtml(){
 function renderSet(){
  const bgCard=i=>`<button class="bgc ${OPT.bg===i?'on':''}" data-i="${i}">${i?`<img src="bg/${i}.jpg" alt="" loading="lazy">`:'<div class="plain"></div>'}<span>${BGS[i].n}</span></button>`;
  $('#tab-set').innerHTML=`<h2>الإعدادات</h2><div class="date">اختار صوت الأذان وخلفية شاشته</div><h3 class="sh">المظهر</h3><div class="themebar"><button class="thb${themePref()==='day'?' on':''}" data-th="day">نهاري</button><button class="thb${themePref()==='night'?' on':''}" data-th="night">ليلي</button><button class="thb${themePref()==='sys'?' on':''}" data-th="sys">حسب النظام</button></div><div class="tfs">الشكل ده بيطبّق على التطبيق كله، مش الصفحة الرئيسية بس.</div>
+ <h3 class="sh">رمضان</h3><button class="pickb" id="rmdtog" style="width:100%;background:none">${ramadanOn()?'✅ شغّال':'⬜ مقفول'} · وضع رمضان</button>
  <h3 class="sh">صوت الأذان</h3>`+ADH.map((x,j)=>`<div class="rec ${OPT.adhan===j+1?'on':''}" data-i="${j+1}"><span class="av">${ar(j+1)}</span><div style="flex:1;text-align:right"><div class="nm">${x.n}</div><div class="ty">${x.d}</div></div><span class="pvb" data-i="${j+1}">${pvIdx===j+1?'⏹':'▶'}</span></div>`).join('')+
  `<div class="rec ${OPT.adhan===5?'on':''}" data-i="5"><span class="av">♪</span><div style="flex:1;text-align:right"><div class="nm">ملف من تلفونك</div><div class="ty">${hasCustom?'اتحدد ملف · اضغط عشان تختاره':'لسه ماحددتش ملف'}</div></div><span class="pvb" data-i="5">${pvIdx===5?'⏹':'▶'}</span></div>
  <button class="pickb" id="tst" style="width:100%;background:none">▶ جرّب الأذان (شاشة كاملة بالصوت والخلفية المختارين)</button>
@@ -765,6 +809,7 @@ function renderSet(){
  <div class="loc" style="line-height:1.9;margin-top:18px">المطوّر: مهندس هادي خليفه</div>`;
  $$('#tab-set .rec').forEach(el=>el.onclick=e=>{const i=+el.dataset.i;if(e.target.classList.contains('pvb')){togglePv(i);return}if(i===5&&!hasCustom){customMsg='اختار ملف الأول';renderSet();return}saveOpt('adhan',i);renderSet()});
  $$('#tab-set .thb').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+ const rt=$('#rmdtog');if(rt)rt.onclick=()=>{__LS.rmd=ramadanOn()?'0':'1';afterTimeChange()};
  const b12=$('#h12b'),b24=$('#h24b');
  if(b12)b12.onclick=()=>{__LS.h24='0';afterTimeChange()};
  if(b24)b24.onclick=()=>{__LS.h24='1';afterTimeChange()};
