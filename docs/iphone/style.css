@@ -652,7 +652,7 @@ html[data-theme="day"] #updbarBtn{background:linear-gradient(135deg,#f7e7a1,#d4a
 .mlgo{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:right;background:none;border:0;padding:11px 4px;color:var(--txt);font-family:inherit}
 .mlrm{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(212,175,55,.35);background:none;color:var(--mut);font:600 13px Cairo,sans-serif}
 
-/* ===== رمضان: كارت العدّاد وشاشة الإفطار ===== */
+/* ===== رمضان: كارت العدّاد ===== */
 .ramc{margin-top:12px;border:1px solid var(--line);border-radius:20px;padding:11px 11px 10px;text-align:center;
  background:linear-gradient(180deg,rgba(var(--c1),.92),rgba(var(--c2),.92));box-shadow:0 8px 20px rgba(var(--shadow),.12)}
 .ramc .rt{font:700 15px Cairo;color:var(--gold2)}
@@ -661,17 +661,6 @@ html[data-theme="day"] #updbarBtn{background:linear-gradient(135deg,#f7e7a1,#d4a
 .ramc .ub{flex:1;border:1px solid var(--line);border-radius:14px;background:rgba(var(--c0),.28);padding:7px 2px 6px}
 .ramc .ub b{display:block;font:700 19px Amiri;color:var(--ink0);line-height:1.15}
 .ramc .ub span{display:block;font:600 10.5px Cairo;color:var(--mut);margin-top:1px}
-.suh{display:flex;align-items:center;justify-content:space-between;margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:11px 14px;
- background:rgba(var(--c1),.7)}
-.suh .sl{font:700 13.5px Cairo;color:var(--txt)}
-.suh .sr{font:700 13px Cairo;color:var(--gold2)}
-.suh .ss{font:600 11px Cairo;color:var(--mut);margin-top:2px}
-.khram{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:13px 14px;
- background:linear-gradient(180deg,rgba(var(--c1),.92),rgba(var(--c2),.92))}
-.khram .kt{font:700 14px Cairo;color:var(--txt)}
-.khram .ks{font:600 11.5px Cairo;color:var(--mut);margin-top:4px}
-.khram .khbar{height:9px;border-radius:6px;background:rgba(212,175,55,.22);margin:10px 0 7px}
-.khram .khrow{margin-bottom:0}
 
 /* ---------- نسخة الويب: عناصر إضافية ---------- */
 .store-pill{display:inline-block;margin:14px auto 0;padding:7px 16px;border-radius:30px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.10);color:#f3dc8a;font:600 13px Cairo;letter-spacing:.2px}
