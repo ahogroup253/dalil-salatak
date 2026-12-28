@@ -1,5 +1,5 @@
-/* دليل صلاتك — service worker (3.39 web) */
-const V = 'dalil-v339-2';
+/* دليل صلاتك — service worker (3.40 web) */
+const V = 'dalil-v340-2';
 const CORE = [
   './', 'index.html', 'style.css', 'app.js', 'web.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/apple-touch-icon.png'
