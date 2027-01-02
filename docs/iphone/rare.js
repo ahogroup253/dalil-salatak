@@ -1,5 +1,5 @@
 /* ---------- تسجيلات نادرة: بث من archive.org، مفيش ملفات جوه التطبيق ---------- */
-const RARE={cur:-1,i:-1,open:-1,a:null,err:'',grp:'r',mediaOn:false};
+const RARE={cur:-1,i:-1,open:-1,a:null,err:'',grp:'r',mediaOn:false,q:'',l:''};
 function rareAud(){if(!RARE.a){const a=new Audio();a.preload='none';RARE.a=a;
  a.addEventListener('error',()=>{if(a.dataset.local==='1'){a.dataset.local='';try{dlDelete([rareKey(RARE.cur,RARE.i)])}catch(e){}const s0=RARE_DATA[RARE.cur];if(s0&&navigator.onLine!==false){a.src=rareUrl(s0,s0.tr[RARE.i]);a.load();const p=a.play();if(p&&p.catch)p.catch(()=>{});return}}RARE.err=navigator.onLine===false?'مفيش نت دلوقتي. التسجيلات النادرة بتشتغل بالنت بس.':'التسجيل ده مش بيشتغل دلوقتي. جرّب تاني أو اختار غيره.';rarePaint()});
  ['loadedmetadata','durationchange','playing','pause','timeupdate','ended','waiting','canplay'].forEach(ev=>a.addEventListener(ev,rarePaint));
@@ -79,15 +79,37 @@ function rarePlayerHTML(){
  '<input id="rpsk" type="range" min="0" max="1000" value="0" disabled><div class="rprow"><span id="rptime"></span><button id="rppp" aria-label="تشغيل">▶</button></div>'+
  '<button class="plslp" id="rslp">مؤقت الإيقاف</button><div id="rpst" class="rpst"></div></div>';
 }
+const RARE_LETTERS=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+function rareLetterOf(n){const c=(n||'').replace('الشيخ ','').trim().charAt(0);return c.replace(/[أإآٱ]/,'ا')}
+function rareMatch(s){
+ const q=(RARE.q||'').trim(),L=RARE.l||'';
+ const nm=(s.n||'').replace('الشيخ ','');
+ if(L&&rareLetterOf(s.n)!==L)return false;
+ if(q&&nm.indexOf(q)<0&&(s.n||'').indexOf(q)<0)return false;
+ return true;
+}
+function rareFilter(){
+ let shown=0;
+ $$('#tab-rare .rcard').forEach(b=>{const ok=rareMatch(RARE_DATA[+b.dataset.i]);b.style.display=ok?'':'none';if(ok)shown++});
+ const em=$('#rnone');if(em)em.style.display=shown?'none':'block';
+ $$('#tab-rare .rletter').forEach(b=>b.classList.toggle('on',(b.dataset.l||'')===(RARE.l||'')));
+}
 function rareGrid(){
  const el=$('#tab-rare');if(!el)return;
  const items=RARE_DATA.map((s,i)=>[s,i]);
  el.innerHTML=backBtn('تسجيلات الشيوخ')+
  (RARE.cur>=0?rarePlayerHTML():'')+
+ '<div class="qsbox"><input id="rq" type="text" inputmode="search" autocomplete="off" placeholder="ابحث باسم الشيخ" value="'+(RARE.q||'').replace(/"/g,'&quot;')+'"></div>'+
+ '<div class="rletters">'+[''].concat(RARE_LETTERS).map(l=>'<button class="chip rletter" data-l="'+l+'">'+(l||'الكل')+'</button>').join('')+'</div>'+
  '<div class="rgrid">'+items.map(([s,i])=>'<button class="rcard" data-i="'+i+'">'+rareAv(s,'rcav')+'<div class="nm">'+s.n.replace('الشيخ ','')+'</div><div class="ty">'+ar(s.tr.length)+' تلاوة</div></button>').join('')+'</div>'+
+ '<div class="loc" id="rnone" style="display:none">مفيش شيخ بالاسم ده.</div>'+
  '<div class="loc" style="line-height:1.9;margin-top:14px">التسجيلات من أرشيف الإنترنت (archive.org).</div>';
  wireBack('tab-rare');
  $$('#tab-rare .rcard').forEach(b=>b.onclick=()=>{RARE.open=+b.dataset.i;renderRare();el.scrollTop=0});
+ const qi=$('#rq');
+ if(qi){qi.oninput=()=>{RARE.q=qi.value;rareFilter()};qi.onkeydown=e=>{if(e.key==='Enter')qi.blur()}}
+ $$('#tab-rare .rletter').forEach(b=>b.onclick=()=>{RARE.l=b.dataset.l||'';rareFilter()});
+ rareFilter();
  if(RARE.cur>=0){rareWirePlayer();rarePaint()}
 }
 function rareList(){

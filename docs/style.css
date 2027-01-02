@@ -661,3 +661,6 @@ html[data-theme="day"] #updbarBtn{background:linear-gradient(135deg,#f7e7a1,#d4a
 .ramc .ub{flex:1;border:1px solid var(--line);border-radius:14px;background:rgba(var(--c0),.28);padding:7px 2px 6px}
 .ramc .ub b{display:block;font:700 19px Amiri;color:var(--ink0);line-height:1.15}
 .ramc .ub span{display:block;font:600 10.5px Cairo;color:var(--mut);margin-top:1px}
+
+.rletters{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+.rletters .chip{flex:0 0 auto;min-width:29px;padding:5px 6px;text-align:center;font-size:12.5px;line-height:1.4}
